@@ -90,3 +90,11 @@ The Linkrovia project website is [linkrovia.com](https://linkrovia.com). Each in
 ## License
 
 Linkrovia is released under the [MIT License](LICENSE).
+
+## Support
+
+If you find this project useful, consider
+supporting its continued development.
+
+- [GitHub Sponsors](https://github.com/sponsors/enjoydarts)
+- [Buy Me a Coffee](https://buymeacoffee.com/enjoydarts)
