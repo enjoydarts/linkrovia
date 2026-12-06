@@ -2,6 +2,14 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
+## v1.4.0 - 2026-12-06
+
+- Search or enter your own country, region, language, and user agent in the rule simulator.
+- Retrieve a public HTTPS destination's Open Graph title and description when generating link suggestions. The application Worker handles retrieval, and entered text takes priority.
+- Edit shared links and campaign parameters, create and download QR codes, and try link protection on a personal test link in the hosted demo. Personal test links expire after one hour.
+
+This release adds no D1 migrations. Page information retrieval uses standard Workers limits. Link suggestions remain an optional Workers AI feature with a configurable budget. [Upgrade guide](docs/upgrading.md) · [Page information guide](docs/analytics.md#retrieve-page-information-automatically)
+
 ## v1.3.1 - 2026-12-06
 
 - Let owners enable destination icons from Favicon.im in **Settings**. Links to the same hostname share an image URL and use the browser cache.
