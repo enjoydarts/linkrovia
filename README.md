@@ -8,72 +8,82 @@
 
 **Your links. Your rules.**
 
-Use your own domain, route visitors to the right destination, and see how each link performs. A Cloudflare Worker serves the admin dashboard, handles redirects, and runs scheduled analytics jobs.
+Linkrovia is an open-source URL shortener that runs in your own Cloudflare account. Create branded short links, send visitors to the right destination with smart redirects, and track clicks without managing a server.
+
+Get started on Cloudflare's free Workers plan with a D1 database and a passkey. You manage your links and data in your own account. [See plan limits and optional paid features](docs/cloudflare-plans.md).
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fenjoydarts%2Flinkrovia)
 [![CI](https://github.com/enjoydarts/linkrovia/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/enjoydarts/linkrovia/actions/workflows/ci.yml)
 
-[Live demo](https://demo.linkrovia.com/) · [Latest release](https://github.com/enjoydarts/linkrovia/releases/latest) · [Changelog](CHANGELOG.md) · [Deployment guide](docs/deployment.md)
+[Official website](https://linkrovia.com/) · [Live demo](https://demo.linkrovia.com/) · [Deployment guide](docs/deployment.md) · [Latest release](https://github.com/enjoydarts/linkrovia/releases/latest) · [Changelog](CHANGELOG.md)
 
-Open the live demo to create and edit shared short links, explore traffic reports, and try redirect rules without signing in. The demo starts with 180 sample links to public documentation. Settings can be previewed with their save controls disabled.
+Try the live demo without signing in. Create and edit shared short links, explore sample reports, and test redirect rules. You can preview settings in read-only mode.
 
-Start on Workers Free with a passkey and one D1 database. Check the limits for click analytics, password features, and optional AI before choosing a plan. [Cloudflare plans and costs](docs/cloudflare-plans.md)
+## Why Linkrovia?
+
+- **Your account, your data.** Run Linkrovia in your Cloudflare account and serve short links from a hostname you control.
+- **Preview smart redirects.** Route by device, operating system, country, region, or language. Use the simulator to see which destination a sample visitor would reach.
+- **Set up the dashboard with a passkey.** Register an owner passkey during setup and invite other administrators to register their own. [Domain and sign-in guide](docs/domains.md) · [Administrator invitations](docs/operations.md#invite-another-administrator)
+- **Measure conversions.** Set up goals and send events from your server to measure outcomes and attribute eligible conversions to short-link clicks. [Analytics and conversions](docs/analytics.md)
+- **Connect an MCP client.** With a scoped key, clients can look up and manage links, preview routing, and read analytics. [MCP client setup](docs/mcp.md)
+- **Use and adapt the source.** Linkrovia is available under the [MIT License](LICENSE).
+
+### How is this different from Sink?
+
+Sink is also a self-hosted URL shortener for Cloudflare. It documents smart redirects, analytics, an API, and MCP tools, and uses the AGPL-3.0-only license. [Sink v0.3.1 README](https://github.com/miantiao-me/Sink/blob/v0.3.1/README.md) · [Sink license](https://github.com/miantiao-me/Sink/blob/v0.3.1/LICENSE)
+
+Linkrovia pairs passkey-based administration with a dashboard rule simulator and server-side conversion attribution under the MIT License. You can try the link and routing workflows in the [live demo](https://demo.linkrovia.com/).
+
+## Screenshots
 
 ![Links workspace with search, short URLs, tags, and status](docs/screenshots/links.webp)
 
-## Get started
-
-1. Select **Deploy to Cloudflare**. Follow the prompts to connect GitHub, create a D1 database, and save a private random `SETUP_TOKEN` of 32–512 characters. [Deployment guide](docs/deployment.md)
-2. Open the published Worker address or the setup link in the build log. Enter your token, choose your management hostname, then register your owner passkey. You can use `workers.dev` or connect your own hostname from setup. [Domain guide](docs/domains.md)
-3. Create a link and test it in another tab. Once Analytics Engine is enabled, open **Link analytics** on that link to see its report. If Cloudflare deferred analytics during deployment, you can [enable it later](docs/deployment.md#enable-click-analytics) on the same installation.
-
-## Tour the workspace
+<details>
+<summary>Open the full screenshot tour</summary>
 
 Screenshots show the current `main` branch with example data. Select a thumbnail to open it at full size.
-
-### Set up your domain and sign in with a passkey
-
-Choose your management hostname in the setup wizard. After setup, use **Domains** to assign additional short-link hostnames from the admin dashboard. [Domain guide](docs/domains.md)
 
 <a href="docs/screenshots/setup.webp"><img src="docs/screenshots/setup.webp" width="48%" alt="Setup wizard for the owner account" /></a>
 <a href="docs/screenshots/domains.webp"><img src="docs/screenshots/domains.webp" width="48%" alt="Domains page with an active short-link hostname and connection drafts" /></a>
 
-### Create a short link and route visitors
-
-Paste a destination to create a link with an automatic or custom slug. On a saved link, add **Redirect rules** for device, operating system, country, region, or language. Test them in the simulator, apply UTM templates, and share the link as a QR code. Links can also have a schedule, a password, or a single redemption.
-
 <a href="docs/screenshots/create-link.webp"><img src="docs/screenshots/create-link.webp" width="48%" alt="New link form with destination and short URL options" /></a>
 <a href="docs/screenshots/redirect-rules.webp"><img src="docs/screenshots/redirect-rules.webp" width="48%" alt="Redirect rules on a saved link" /></a>
-
-### See how each link performs
-
-Explore click trends and traffic breakdowns across your instance or for an individual link. Export CSV reports, define shared conversion goals, and submit events from your server. **Insights** compares two completed weeks and highlights changes. [Analytics and conversions](docs/analytics.md)
 
 <a href="docs/screenshots/analytics.webp"><img src="docs/screenshots/analytics.webp" width="48%" alt="Instance-wide analytics charts showing daily clicks and a traffic breakdown" /></a>
 <a href="docs/screenshots/per-link-analytics.webp"><img src="docs/screenshots/per-link-analytics.webp" width="48%" alt="Analytics for one saved short link, with its click chart and filters" /></a>
 
-### Review link health and opt in to AI assistance
-
-**Guardian** checks saved redirect chains and public DNS. [Guardian and weekly reports](docs/analytics.md#weekly-reports-and-guardian)
-
-![Guardian check result for an inactive sample link](docs/screenshots/guardian.webp)
-
-In **AI settings**, owners can opt in to budget-capped Workers AI for link suggestions, Insights reports, and optional weekly reports. The cost chart shows model usage estimates before Cloudflare’s account-wide free allocation. [AI setup](docs/analytics.md#enable-ai-assistance)
-
-**Generate suggestions** uses the destination address. In **AI settings**, owners can turn automatic Open Graph title and description retrieval on or off after connecting the optional private service. The companion service requires Workers Paid. [Metadata setup](docs/analytics.md#retrieve-page-information-automatically)
-
-![AI settings with the instance budget and daily cost chart](docs/screenshots/ai-settings.webp)
-
-### Connect tools and manage your instance
-
-Use scoped API keys for REST and MCP, with setup examples for Codex, Claude Code, GitHub Copilot, VS Code, Cursor, and Gemini CLI. Import links from CSV, export portable configuration backups, or invite administrators to help manage links. [MCP setup](docs/mcp.md) · [Operations](docs/operations.md)
+<a href="docs/screenshots/guardian.webp"><img src="docs/screenshots/guardian.webp" width="48%" alt="Guardian check result for an inactive sample link" /></a>
+<a href="docs/screenshots/ai-settings.webp"><img src="docs/screenshots/ai-settings.webp" width="48%" alt="AI settings with the instance budget and daily cost chart" /></a>
 
 <a href="docs/screenshots/dashboard.webp"><img src="docs/screenshots/dashboard.webp" width="48%" alt="Overview dashboard with click activity and popular links" /></a>
 <a href="docs/screenshots/integrations.webp"><img src="docs/screenshots/integrations.webp" width="48%" alt="MCP settings with setup examples for supported clients" /></a>
 
-The dashboard supports English, Japanese, Simplified Chinese, Traditional Chinese, Spanish, Italian, French, German, Korean, and Portuguese, with light and dark themes and user-selectable time zones.
+</details>
 
-## Documentation
+## Features
+
+- **Manage and share links.** Pick an automatic or custom slug, add short-link hostnames, apply UTM templates, and share QR codes. Set a schedule, password, or single redemption when a link needs it. [Domain guide](docs/domains.md)
+- **Review performance and link health.** Explore click trends and breakdowns for your instance or individual links, export CSV reports, and compare two completed weeks in Insights. Guardian checks saved redirect chains and public DNS. [Analytics guide](docs/analytics.md)
+- **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Connect the optional metadata service to retrieve Open Graph titles and descriptions from destination pages. [AI and metadata setup](docs/analytics.md#enable-ai-assistance)
+- **Operate and integrate.** Import links from CSV, export portable configuration backups, and use scoped API keys for REST or MCP. The dashboard supports 10 languages, light and dark themes, and user-selectable time zones. [Operations guide](docs/operations.md) · [MCP client setup](docs/mcp.md)
+
+## Quick start
+
+1. Select **Deploy to Cloudflare**. Sign in to Cloudflare, connect GitHub, choose a new D1 database, and save a private random `SETUP_TOKEN` of 32–512 characters. [Deployment guide](docs/deployment.md)
+2. Open the published Worker address or the setup link from the build log. Enter your token, choose the management hostname, and register your owner passkey. Keep the default `workers.dev` address or connect a hostname you control. [Domain guide](docs/domains.md)
+3. Create a short link and open it in a browser tab. If deployment deferred click analytics, [enable it on the same installation](docs/deployment.md#enable-click-analytics) and open the link again to record a click. Use **Link analytics** to see the report.
+
+## Cloudflare plans and costs
+
+Workers Free includes **100,000 Worker requests per day per account**. Short-link redirects, dashboard and API requests, and other Workers on the same account can all use that allowance. D1 and Analytics Engine have separate limits.
+
+Passkeys are the standard sign-in method. Existing password sign-ins and password-protected links use scrypt and can hit the Free plan's CPU limit. Consider Workers Paid if you need those features and hit that limit. Automatic page metadata retrieval requires an optional companion service on Workers Paid. Workers AI has its own free allocation and charges may apply on Workers Paid.
+
+See [Cloudflare plans and costs](docs/cloudflare-plans.md) for current allowances, setup conditions, and links to Cloudflare's pricing.
+
+## Architecture and documentation
+
+One Cloudflare Worker serves the dashboard, handles redirects, and runs scheduled jobs. D1 stores links and settings. Analytics Engine collects clicks when enabled. Each installation uses its own hostnames and can customize its app name, logos, favicon, and primary color. [Brand guide](docs/BRAND.md)
 
 | Task                                        | Guide                                                                                         |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -83,13 +93,11 @@ The dashboard supports English, Japanese, Simplified Chinese, Traditional Chines
 | Integrate with REST or MCP                  | [OpenAPI 3.1 contract](static/openapi.yaml) · [MCP client setup](docs/mcp.md)                 |
 | Run locally, test, and translate            | [Development](docs/development.md) · [Translation](docs/translation.md)                       |
 
-## Project and branding
+## Project and contributions
 
-The Linkrovia project website is [linkrovia.com](https://linkrovia.com). Each installation uses its own configured hostnames and can customize the app name, logos, favicon, and primary color. [Brand guide](docs/BRAND.md)
+See the [roadmap](ROADMAP.md) for current priorities. Use [GitHub Issues](https://github.com/enjoydarts/linkrovia/issues) for bugs and feature requests, and see the [development](docs/development.md) and [translation](docs/translation.md) guides to contribute.
 
-## License
-
-Linkrovia is released under the [MIT License](LICENSE).
+For vulnerability reports, follow the [security policy](SECURITY.md). Linkrovia is released under the [MIT License](LICENSE).
 
 ## Support
 
