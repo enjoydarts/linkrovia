@@ -28,7 +28,7 @@
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
 <div class="admin-section-stack utm-page">
   <div class="space-y-1 text-muted">
-    <p>{m.help}</p>
+    {#if !data.demoGuest}<p>{m.help}</p>{/if}
     <p>{m.safe}</p>
   </div>
   {#snippet destinationEditor(target: (typeof targets)[number])}
@@ -89,13 +89,13 @@
           {m.saved}
         </p>{/if}
       <div class="admin-form-footer">
-        <button
-          formaction="?/save"
-          type="submit"
-          class="admin-button admin-button-primary"
-        >
-          {m.save}
-        </button>
+        {#if data.canEditLink}<button
+            formaction="?/save"
+            type="submit"
+            class="admin-button admin-button-primary"
+          >
+            {m.save}
+          </button>{/if}
         <button formaction="?/preview" type="submit" class="admin-button">
           {m.preview}
         </button>

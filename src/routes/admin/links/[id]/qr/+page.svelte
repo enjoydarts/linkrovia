@@ -1,6 +1,7 @@
 <script lang="ts">
   import Download from '@lucide/svelte/icons/download';
   import { brand } from '$lib/brand';
+  import { uiMessages } from '$lib/i18n/locale';
   import type { PageProps } from './$types';
   import { qrMessages } from './messages';
   let { data }: PageProps = $props();
@@ -42,13 +43,17 @@
         </div>
       </div>
     </div>
-  {:else}
+  {:else if data.canCreate}
     <form method="POST" action="?/create">
       <input type="hidden" name="csrfToken" value={data.csrfToken} />
       <button type="submit" class="admin-button admin-button-primary">
         {m.create}
       </button>
     </form>
+  {:else}
+    <p class="text-sm text-muted">
+      {uiMessages(data.locale).demo.settingsReadOnly}
+    </p>
   {/if}
 </div>
 

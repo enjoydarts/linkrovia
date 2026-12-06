@@ -18,15 +18,32 @@
           ? m.passwordHelp
           : form?.code === 'rate_limit'
             ? common['error.rate_limit']
-            : form?.code
-              ? common['error.invalid_input']
-              : null,
+            : form?.code === 'trial_unavailable'
+              ? common['error.unavailable']
+              : form?.code
+                ? common['error.invalid_input']
+                : null,
   );
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
 <div class="admin-section-stack protection-settings">
-  {#if data.link.redirectType === 301 || data.link.redirectType === 308}
+  {#if data.demoGuest}
+    <p class="text-muted">{m.demoTrial}</p>
+    {#if data.trialUrl}
+      <p>
+        <a
+          class="text-link underline"
+          href={data.trialUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {m.openTrial}
+        </a>
+      </p>
+    {/if}
+  {/if}
+  {#if !data.demoGuest && (data.link.redirectType === 301 || data.link.redirectType === 308)}
     <p class="notice">{m.temporaryRedirect}</p>
   {/if}
   {#if data.link.consumedAt !== null}<p class="notice">

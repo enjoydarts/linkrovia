@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "Wird verwendet, wenn die Sprache des Besuchers nicht verfügbar ist."
   },
   "protection": {
+    "demoTrial": "Teste den Schutz mit deinem eigenen Link. Beim Speichern entsteht ein Testlink, der nach einer Stunde abläuft.",
+    "openTrial": "Testlink öffnen",
     "title": "Linkschutz",
     "qr": "QR-Code",
     "none": "Aus",

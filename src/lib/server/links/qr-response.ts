@@ -1,15 +1,17 @@
 import { qrFilename, qrPng, qrSvg, qrUrl } from './qr';
 import { getDefaultQr, qrLink } from './qr-store';
+import type { DemoLinkScope } from './store';
 
 export async function qrResponse(
   db: D1Database,
   id: string,
   origin: URL,
   format: 'svg' | 'png',
+  demo?: DemoLinkScope,
 ) {
-  const link = await qrLink(db, id);
+  const link = await qrLink(db, id, demo);
   if (!link) return null;
-  const qr = await getDefaultQr(db, id);
+  const qr = await getDefaultQr(db, id, demo);
   if (!qr) return null;
   const url = qrUrl(link.hostname, qr.token, origin);
   const body = format === 'svg' ? qrSvg(url) : await qrPng(url);

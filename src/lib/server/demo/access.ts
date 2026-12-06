@@ -9,8 +9,12 @@ const demoPages = new Set([
   '/admin/links/[id]',
   '/admin/links/[id]/analytics',
   '/admin/links/[id]/conversions',
+  '/admin/links/[id]/protection',
+  '/admin/links/[id]/qr',
+  '/admin/links/[id]/qr/image/[format]',
   '/admin/links/[id]/rules',
   '/admin/links/[id]/simulate',
+  '/admin/links/[id]/utm',
   '/admin/settings',
   '/admin/settings/ai',
   '/admin/settings/security',
@@ -19,10 +23,13 @@ const demoPages = new Set([
 ]);
 
 const demoLinkActions = new Map([
-  ['/admin/links/new', '?/create'],
-  ['/admin/links/[id]', '?/save'],
-  ['/admin/links/[id]/rules', ''],
-  ['/admin/links/[id]/simulate', ''],
+  ['/admin/links/new', ['?/create']],
+  ['/admin/links/[id]', ['?/save']],
+  ['/admin/links/[id]/protection', ['']],
+  ['/admin/links/[id]/qr', ['?/create']],
+  ['/admin/links/[id]/rules', ['']],
+  ['/admin/links/[id]/simulate', ['']],
+  ['/admin/links/[id]/utm', ['?/preview', '?/save']],
 ]);
 
 export function publicDemoHost(url: URL, mode: string | undefined): boolean {
@@ -37,7 +44,7 @@ export function demoAdminRequest(
   if (route !== '/admin' && !route?.startsWith('/admin/')) return 'outside';
   if (!demoPages.has(route)) return 'hidden';
   if (method === 'GET' || method === 'HEAD') return 'allow';
-  if (method === 'POST' && demoLinkActions.get(route) === search)
+  if (method === 'POST' && demoLinkActions.get(route)?.includes(search))
     return 'allow';
   return 'forbidden';
 }

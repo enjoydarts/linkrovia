@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "访客的语言不可用时使用。"
   },
   "protection": {
+    "demoTrial": "可在自己的链接上试用保护功能。保存后会创建一个一小时后过期的测试链接。",
+    "openTrial": "打开测试链接",
     "title": "链接保护",
     "qr": "二维码",
     "none": "关闭",

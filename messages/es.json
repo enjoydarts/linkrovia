@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "Se usa cuando el idioma del visitante no está disponible."
   },
   "protection": {
+    "demoTrial": "Prueba la protección en tu propio enlace. Guarda para crear un enlace de prueba que caduca en una hora.",
+    "openTrial": "Abrir tu enlace de prueba",
     "title": "Protección del enlace",
     "qr": "Código QR",
     "none": "Desactivada",

@@ -13,7 +13,7 @@ import {
 } from '../targeting/visitor';
 import { applyUtmConfig } from '../utm';
 import { isEpochSecond, isObject, type FieldErrors } from './api-input';
-import { listLinkRules, type LinkVisibility } from './store';
+import { demoVisibleLink, listLinkRules, type LinkVisibility } from './store';
 
 type SimulationInput = { visitor: VisitorContext; at: number };
 type SimulationLink = {
@@ -164,7 +164,7 @@ export async function simulateLink(
             l.consumed_at AS consumedAt, l.protection_mode AS protectionMode
      FROM links l JOIN domains d ON d.id = l.domain_id
      WHERE l.id = ? AND l.deleted_at IS NULL
-       ${visibility?.unprotectedOnly ? "AND l.protection_mode = 'none'" : ''}`,
+       ${visibility?.unprotectedOnly ? `AND ${demoVisibleLink}` : ''}`,
     )
     .bind(id)
     .first<SimulationLink>();

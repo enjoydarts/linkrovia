@@ -24,15 +24,7 @@
     detailId ? `/admin/links/${encodeURIComponent(detailId)}` : '',
   );
 
-  let sectionsList = $derived(
-    Object.entries(linkSectionLabels(data.locale)).filter(
-      ([suffix]) =>
-        !data.demoGuest ||
-        ['', '/rules', '/analytics', '/conversions', '/simulate'].includes(
-          suffix,
-        ),
-    ),
-  );
+  let sectionsList = $derived(Object.entries(linkSectionLabels(data.locale)));
   let active = $derived(sectionsList.find(([suffix]) => isCurrent(suffix)));
   let sectionTitle = $derived(
     active?.[0] === '/analytics'

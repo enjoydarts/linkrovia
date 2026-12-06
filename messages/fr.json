@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "Utilisée lorsque la langue du visiteur n’est pas disponible."
   },
   "protection": {
+    "demoTrial": "Essayez la protection sur votre propre lien. Enregistrez pour créer un lien de test qui expire après une heure.",
+    "openTrial": "Ouvrir votre lien de test",
     "title": "Protection du lien",
     "qr": "Code QR",
     "none": "Désactivée",

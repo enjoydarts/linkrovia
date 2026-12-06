@@ -83,10 +83,12 @@ const linkFields = `
 const linkSource = 'FROM links l JOIN domains d ON d.id = l.domain_id';
 const defaultPageSize = 30;
 const guestLinkPrefix = 'demo-guest-link-';
+export const demoProtectionTrialPrefix = 'demo-protection-trial-';
+export const demoVisibleLink = `l.protection_mode = 'none' AND l.id NOT GLOB '${demoProtectionTrialPrefix}*'`;
 const demoGuestLinkLimit = 100;
 const availableDomain = 'backup_archived_at IS NULL';
 const demoDomain = `${availableDomain} AND hostname = ? AND is_active = 1 AND connection_status = 'active'`;
-const demoEditable = `
+export const demoEditable = `
   created_by IS NULL AND protection_mode = 'none'
   AND (id GLOB 'demo-sample-link-[0-9][0-9][0-9]' OR id GLOB '${guestLinkPrefix}*')
   AND EXISTS (SELECT 1 FROM domains WHERE id = links.domain_id AND ${demoDomain})
@@ -112,7 +114,7 @@ export async function getLink(
   const row = await db
     .prepare(
       `SELECT ${linkFields} ${linkSource} WHERE l.id = ? AND l.deleted_at IS NULL
-       ${unprotectedOnly ? "AND l.protection_mode = 'none'" : ''}`,
+       ${unprotectedOnly ? `AND ${demoVisibleLink}` : ''}`,
     )
     .bind(id)
     .first<LinkRow>();
@@ -136,7 +138,7 @@ export async function isDemoEditableLink(
 
 function linkConditions(filter: LinkCriteria) {
   const clauses = ['l.deleted_at IS NULL'];
-  if (filter.unprotectedOnly) clauses.push("l.protection_mode = 'none'");
+  if (filter.unprotectedOnly) clauses.push(demoVisibleLink);
   const parameters: (number | string)[] = [];
   if (filter.q) {
     const term = '%' + filter.q.slice(0, 200).replace(/[!%_]/g, '!$&') + '%';
@@ -345,7 +347,7 @@ export async function listLinkRulesForLinks(
       `SELECT link_id AS linkId, id, priority, is_active AS isActive, conditions_json AS conditionsJson,
       rule_type AS ruleType, operator, rule_value AS ruleValue, destination_url AS destinationUrl
       FROM redirect_rules WHERE link_id IN (${placeholders})
-      ${unprotectedOnly ? "AND link_id IN (SELECT id FROM links WHERE deleted_at IS NULL AND protection_mode = 'none')" : ''}
+      ${unprotectedOnly ? `AND link_id IN (SELECT l.id FROM links l WHERE l.deleted_at IS NULL AND ${demoVisibleLink})` : ''}
       ORDER BY link_id, priority, id`,
     )
     .bind(...uniqueIds)

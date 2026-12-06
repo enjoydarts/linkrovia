@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "訪客的語言無法使用時採用。"
   },
   "protection": {
+    "demoTrial": "可在自己的連結上試用保護功能。儲存後會建立一個一小時後到期的測試連結。",
+    "openTrial": "開啟測試連結",
     "title": "連結保護",
     "qr": "QR 碼",
     "none": "關閉",

@@ -767,6 +767,8 @@
     "defaultLanguageHelp": "Used when the visitor’s language is unavailable."
   },
   "protection": {
+    "demoTrial": "Try protection on your own link. Save to create a test link that expires after one hour.",
+    "openTrial": "Open your test link",
     "title": "Link protection",
     "qr": "QR code",
     "none": "Off",
