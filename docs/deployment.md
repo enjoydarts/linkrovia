@@ -10,6 +10,8 @@ Linkrovia runs on one Cloudflare Worker with a D1 database. The Worker serves th
 
 For both browser-based installation paths, the deploy command retries the upload without click analytics bindings if Cloudflare returns error `10089`. The build log reports when analytics was deferred. You can finish setup and use short links, then [enable click analytics](#enable-click-analytics) on the same Worker and database.
 
+The standard deployment shows a globe icon for link destinations. Owners can [enable destination icons](#enable-destination-icons) after setup.
+
 [How Cloudflare provisions resources for the deploy button](https://developers.cloudflare.com/workers/platform/deploy-buttons/)
 
 ### If the Worker address does not open
@@ -38,6 +40,12 @@ If the error returns immediately after authorization and there is no build log, 
 1. Open your Worker's published HTTPS address or the setup link from the build log. Enter the `SETUP_TOKEN` you saved for this installation. If the page says the token is missing or invalid, open the same Worker's **Settings → Variables and Secrets**, add or update the **Secret**, select **Deploy**, then reload `/setup`. If the address is unavailable, follow the [Worker address steps](#if-the-worker-address-does-not-open).
 2. Choose where to open your admin dashboard before registering your passkey. Select **Use this hostname** to stay on `workers.dev`. To use a custom hostname, follow the [domain connection guide](domains.md#connect-your-management-hostname-during-setup), choose **Open setup on your custom hostname**, and enter the setup token again there. Register the passkey on that address. If the page is still waiting for HTTPS, retry from the same setup screen when Cloudflare is ready.
 3. Create the owner account and register a passkey on the chosen hostname. Open a fresh browser session and confirm you can sign in there. Remove `SETUP_TOKEN` from **Variables and Secrets** after setup is complete.
+
+## Enable destination icons
+
+As the owner, open **Settings → Destination icons**, select **Show icons from Favicon.im**, and save. Linkrovia uses the same image address for links with the same destination hostname. Browsers load the icons as they become visible and reuse cached images according to the provider's response. A globe appears when the provider has no image or a request fails. [Favicon.im API](https://favicon.im/api)
+
+When this setting is active, the browser connects to Favicon.im and sends the destination hostname. Favicon.im can see the browser's IP address and may include the requested hostname in its public rankings. [Favicon.im public rankings](https://favicon.im/top-requests)
 
 ## Enable click analytics
 

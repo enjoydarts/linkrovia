@@ -10,6 +10,7 @@ import type {
 } from '$lib/server/analytics/repository';
 import { shortUrl, effectiveTimeZone } from '$lib/server/links/form';
 import { getLink, listLinks } from '$lib/server/links/store';
+import { parseDestinationUrl } from '$lib/server/security/url-policy';
 import {
   loadAnalyticsReport,
   parseAnalyticsQuery,
@@ -31,6 +32,7 @@ export const load = (async (event) => {
     title: string | null;
     url: string | null;
     id: string | null;
+    destinationOrigin: string;
   }> = [];
   let previous: {
     total: number;
@@ -106,6 +108,8 @@ export const load = (async (event) => {
           id: link?.id ?? null,
           title: link?.title ?? null,
           url: link ? shortUrl(link, event.url) : null,
+          destinationOrigin:
+            parseDestinationUrl(link?.destinationUrl)?.origin ?? '',
         };
       }),
     );
@@ -122,6 +126,7 @@ export const load = (async (event) => {
       id: link.id,
       title: link.title,
       shortUrl: shortUrl(link, event.url),
+      destinationOrigin: parseDestinationUrl(link.destinationUrl)?.origin ?? '',
       isActive: link.isActive,
     })),
   };

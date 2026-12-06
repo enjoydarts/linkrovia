@@ -2,6 +2,14 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
+## v1.3.1 - 2026-12-06
+
+- Let owners enable destination icons from Favicon.im in **Settings**. Links to the same hostname share an image URL and use the browser cache.
+- Show destination icons in the link list, dashboard, link details, destination previews, and redirect simulation results when enabled.
+- Update the README screenshot tour and enable destination icons in the hosted demo.
+
+[Destination icon setup](docs/deployment.md#enable-destination-icons) · [Upgrade guide](docs/upgrading.md)
+
 ## v1.3.0 - 2026-12-06
 
 - Use **Your links. Your rules.** as the official Linkrovia tagline.

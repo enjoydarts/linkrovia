@@ -35,7 +35,7 @@
     formAction,
     onsubmit,
     busy = false,
-    faviconsAvailable = false,
+    destinationIconsEnabled = false,
     suggestions,
   }: {
     locale: Locale;
@@ -47,7 +47,7 @@
     formAction?: string;
     onsubmit?: (event: SubmitEvent) => void;
     busy?: boolean;
-    faviconsAvailable?: boolean;
+    destinationIconsEnabled?: boolean;
     suggestions?: Snippet;
     values?: {
       domainId: string;
@@ -180,7 +180,7 @@
       <span class="destination-icon">
         <DestinationFavicon
           destinationUrl={faviconDestination}
-          enabled={faviconsAvailable}
+          enabled={destinationIconsEnabled}
         />
       </span>
       <input

@@ -270,6 +270,40 @@
             </button>
           </div>
         </form>{/if}
+      {#if data.isOwner}
+        <form
+          id="destination-icons"
+          method="POST"
+          action="?/destinationIcons"
+          aria-labelledby="destination-icons-heading"
+          class="workspace-section scroll-mt-24 space-y-4"
+        >
+          <input type="hidden" name="csrfToken" value={data.csrfToken} />
+          <div class="admin-section-header">
+            <h2 id="destination-icons-heading">{m.destinationIcons}</h2>
+            <p class="text-sm text-muted">{m.faviconImPrivacy}</p>
+          </div>
+          <label class="flex items-center gap-2">
+            <input
+              type="checkbox"
+              name="destinationIconsEnabled"
+              value="yes"
+              checked={data.destinationIconsEnabled}
+            />
+            <span>{m.faviconImEnabled}</span>
+          </label>
+          <div class="admin-form-footer">
+            {#if form?.section === 'destinationIcons'}
+              <p role="alert" class="text-negative">{m.invalid}</p>
+            {:else if data.saved === 'destinationIcons'}
+              <p role="status">{m.saved}</p>
+            {/if}
+            <button type="submit" class="admin-button admin-button-primary">
+              {m.save}
+            </button>
+          </div>
+        </form>
+      {/if}
     </div>
     <nav class="workspace-section admin-section-stack" aria-label={m.settings}>
       {#each directories as directory (directory.label)}

@@ -76,3 +76,37 @@ export async function setPageMetadataEnabled(
       ),
   ]);
 }
+
+export async function isDestinationFaviconEnabled(db: D1Database) {
+  const value = await db
+    .prepare(
+      "SELECT json_value FROM app_settings WHERE key = 'destination_icons_enabled'",
+    )
+    .first<string>('json_value');
+  return value === 'true';
+}
+
+export async function setDestinationFaviconEnabled(
+  db: D1Database,
+  actorId: string,
+  enabled: boolean,
+) {
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO app_settings (key, json_value) VALUES ('destination_icons_enabled', ?)
+         ON CONFLICT(key) DO UPDATE SET json_value = excluded.json_value, updated_at = unixepoch()`,
+      )
+      .bind(JSON.stringify(enabled)),
+    db
+      .prepare(
+        `INSERT INTO audit_events (id, user_id, action, entity_type)
+         VALUES (?, ?, ?, 'integration')`,
+      )
+      .bind(
+        uuidV7(),
+        actorId,
+        enabled ? 'destination_icons.enabled' : 'destination_icons.disabled',
+      ),
+  ]);
+}

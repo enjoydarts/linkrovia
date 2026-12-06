@@ -1,36 +1,9 @@
-const localSuffixes = new Set([
-  'arpa',
-  'corp',
-  'example',
-  'home',
-  'internal',
-  'invalid',
-  'lan',
-  'linklocal',
-  'local',
-  'localdomain',
-  'localhost',
-  'onion',
-  'test',
-]);
+import { isPublicHostname } from '../../links/public-hostname';
+
 const loopbackHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 function removeRootDot(hostname: string) {
   return hostname.endsWith('.') ? hostname.slice(0, -1) : hostname;
-}
-
-function isPublicHostname(hostname: string) {
-  if (hostname.length > 253) return false;
-  const labels = hostname.split('.');
-  const extension = labels.at(-1) ?? '';
-  return (
-    labels.length >= 2 &&
-    /[a-z]/.test(extension) &&
-    !localSuffixes.has(extension) &&
-    labels.every((label) =>
-      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label),
-    )
-  );
 }
 
 function parseAuthority(value: string) {

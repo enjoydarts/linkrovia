@@ -3,6 +3,7 @@
   import AnalyticsActivationNotice from '$lib/components/analytics/AnalyticsActivationNotice.svelte';
   import ReportChart from '$lib/components/analytics/ReportChart.svelte';
   import { analyticsMessages } from '$lib/components/analytics/messages';
+  import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { messagesFor, uiMessages } from '$lib/i18n/locale';
   import { linkMessages } from '$lib/i18n/links';
@@ -130,8 +131,18 @@
             {#each data.recentLinks as link (link.id)}
               <li>
                 <a class="recent-item" href={`/admin/links/${link.id}`}>
-                  {#if link.title}<strong>{link.title}</strong>{/if}
-                  <span>{link.shortUrl.replace(/^https?:\/\//, '')}</span>
+                  {#if data.destinationIconsEnabled && link.destinationOrigin}
+                    <DestinationFavicon
+                      destinationUrl={link.destinationOrigin}
+                      enabled
+                    />
+                  {/if}
+                  <span class="recent-label">
+                    {#if link.title}<strong>{link.title}</strong>{/if}
+                    <span class="recent-url">
+                      {link.shortUrl.replace(/^https?:\/\//, '')}
+                    </span>
+                  </span>
                 </a>
                 <span class:enabled={link.isActive} class="state-indicator">
                   {link.isActive ? links.active : links.inactive}
@@ -156,7 +167,13 @@
             <ul class="popular">
               {#each data.popularLinks as link (link.key)}
                 <li>
-                  <span>
+                  <span class="popular-label">
+                    {#if data.destinationIconsEnabled && link.destinationOrigin}
+                      <DestinationFavicon
+                        destinationUrl={link.destinationOrigin}
+                        enabled
+                      />
+                    {/if}
                     {#if link.id}<a href={`/admin/links/${link.id}/analytics`}>
                         {link.title || link.url}
                       </a>{:else}{link.key || '—'}{/if}
@@ -351,12 +368,19 @@
     font-size: 0.9rem;
     font-variant-numeric: tabular-nums;
   }
-  .recent-item {
+  .recent-item,
+  .popular-label {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .recent-label {
     min-width: 0;
     display: grid;
     gap: 0.2rem;
   }
-  .recent-item span {
+  .recent-url {
     overflow-wrap: anywhere;
     color: var(--ui-text-muted);
     font-size: 0.83rem;

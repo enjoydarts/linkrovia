@@ -140,6 +140,7 @@ export default defineConfig({
         mode: 'auto',
         directives: {
           'script-src': ['self', 'https://challenges.cloudflare.com'],
+          'img-src': ['self', 'data:', 'blob:', 'https://a.favicon.im'],
           'frame-src': ['https://challenges.cloudflare.com'],
           'form-action': ['self'],
           'base-uri': ['self'],

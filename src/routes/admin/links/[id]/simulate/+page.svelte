@@ -1,5 +1,6 @@
 <script lang="ts">
   import { brand } from '$lib/brand';
+  import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
   import { simulationMessages } from './messages';
   import type { PageProps } from './$types';
 
@@ -74,7 +75,15 @@
         {#if result.destinationUrl}
           <div>
             <dt class="font-medium">{m.destination}</dt>
-            <dd><code>{result.destinationUrl}</code></dd>
+            <dd class="destination-result">
+              {#if data.destinationIconsEnabled}
+                <DestinationFavicon
+                  destinationUrl={result.destinationUrl}
+                  enabled
+                />
+              {/if}
+              <code>{result.destinationUrl}</code>
+            </dd>
           </div>
         {/if}
         <div>
@@ -132,6 +141,11 @@
   .result dd {
     margin-block-start: 0.25rem;
     overflow-wrap: anywhere;
+  }
+  .destination-result {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
   }
   @media (min-width: 960px) {
     .simulation-workspace {

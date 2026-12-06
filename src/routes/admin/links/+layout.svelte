@@ -93,7 +93,7 @@
             <div class="record-identity">
               <DestinationFavicon
                 destinationUrl={data.linkContext.destinationHref ?? ''}
-                enabled={data.faviconsAvailable}
+                enabled={data.destinationIconsEnabled}
               />
               {#if data.linkContext.title}
                 <span class="record-name">{data.linkContext.title}</span>

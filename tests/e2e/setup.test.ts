@@ -708,6 +708,92 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     await expect(appliedFilters).not.toContainText('Oldest first');
   });
 
+  await test.step('shares destination icon URLs only when the owner enables Favicon.im', async () => {
+    const cdn = 'https://a.favicon.im/**';
+    const iconUrl = 'https://a.favicon.im/example.org?throw-error-on-404=true';
+    const icons = page.locator('img[src^="https://a.favicon.im/"]');
+    const requests: string[] = [];
+    await page.route(cdn, async (route) => {
+      const url = route.request().url();
+      requests.push(url);
+      if (url !== iconUrl) {
+        await route.fulfill({ status: 404 });
+        return;
+      }
+      await route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="6" fill="blue"/></svg>',
+      });
+    });
+
+    const list = await page.goto('/admin/links?q=fixture+link');
+    expect(list?.headers()['content-security-policy']).toContain(
+      "img-src 'self' data: blob: https://a.favicon.im",
+    );
+    await expect(icons).toHaveCount(0);
+    expect(requests).toHaveLength(0);
+
+    await page.goto('/admin/settings');
+    const settings = page.getByRole('form', { name: 'Destination icons' });
+    const enabled = settings.getByRole('checkbox');
+    const invalidCsrf = await page.request.post(
+      '/admin/settings?/destinationIcons',
+      {
+        headers: { origin: new URL(page.url()).origin },
+        form: { destinationIconsEnabled: 'yes' },
+        maxRedirects: 0,
+      },
+    );
+    expect(invalidCsrf.status()).toBe(403);
+    await expect(enabled).not.toBeChecked();
+    await enabled.check();
+    await settings.getByRole('button', { name: 'Save', exact: false }).click();
+    await expect(settings.getByRole('status')).toBeVisible();
+
+    await page.goto('/admin/links?q=fixture+link');
+    const rowIcon = page.getByRole('table', { name: 'Links' }).locator('img');
+    await expect(rowIcon).toHaveAttribute('src', iconUrl);
+    await expect(rowIcon).not.toHaveClass(/pending/);
+    await expect(rowIcon).toHaveAttribute('loading', 'lazy');
+    await expect(rowIcon).toHaveAttribute('referrerpolicy', 'no-referrer');
+
+    await page
+      .getByRole('link', { name: 'A fixture link', exact: true })
+      .click();
+    await expect(icons).toHaveCount(2);
+    for (const icon of await icons.all()) {
+      await expect(icon).toHaveAttribute('src', iconUrl);
+    }
+
+    await page.goto('/admin');
+    const recent = page
+      .getByRole('region', { name: 'Recent links' })
+      .getByRole('listitem')
+      .filter({ hasText: 'A fixture link' });
+    await expect(recent.locator('img')).toHaveAttribute('src', iconUrl);
+
+    await page.goto('/admin/links/new', { waitUntil: 'networkidle' });
+    const destination = page.locator('[name=destinationUrl]');
+    await destination.fill('https://missing.example.com/path');
+    await destination.press('Tab');
+    await expect
+      .poll(() => requests.some((url) => url.includes('/missing.example.com?')))
+      .toBe(true);
+    await expect(icons).toHaveCount(0);
+    await expect(page.locator('.destination-icon svg')).toBeVisible();
+
+    await page.goto('/admin/settings');
+    await expect(enabled).toBeChecked();
+    await enabled.uncheck();
+    await settings.getByRole('button', { name: 'Save', exact: false }).click();
+    await expect(settings.getByRole('status')).toBeVisible();
+    const before = requests.length;
+    await page.goto('/admin/links?q=fixture+link');
+    await expect(icons).toHaveCount(0);
+    expect(requests).toHaveLength(before);
+    await page.unroute(cdn);
+  });
+
   await test.step('queue a missing click day as the owner', async () => {
     const analytics = '/admin/analytics?range=7d';
     await page.goto(analytics, { waitUntil: 'networkidle' });

@@ -4,6 +4,7 @@ import { checkCsrfToken } from '$lib/server/auth/session';
 import {
   getDefaultLocale,
   parseDefaultLocale,
+  setDestinationFaviconEnabled,
 } from '$lib/server/db/preferences';
 import { requireDemoView } from '$lib/server/demo/view';
 import { readSmallForm, requireSameOrigin } from '$lib/server/security/request';
@@ -33,6 +34,7 @@ export const load = (async (event) => {
       "SELECT key, json_value FROM app_settings WHERE key IN ('default_timezone', 'default_locale')",
     )
     .all<{ key: string; json_value: string }>();
+  const isOwner = session?.user.role === 'owner';
   const defaults = new Map(results.map((row) => [row.key, row.json_value]));
   let defaultZone: unknown;
   try {
@@ -49,11 +51,21 @@ export const load = (async (event) => {
     defaultLocale: parseDefaultLocale(defaults.get('default_locale')),
     timeZones,
     previewAt: Date.now(),
-    isOwner: session?.user.role === 'owner',
+    isOwner,
     saved: session ? event.url.searchParams.get('saved') : null,
   };
 }) satisfies PageServerLoad;
 export const actions = {
+  destinationIcons: async (event) => {
+    const { session, db, form } = await authorizeForm(event);
+    if (session.user.role !== 'owner') error(403, 'Forbidden');
+    const enabled = form.get('destinationIconsEnabled');
+    if (enabled !== null && enabled !== 'yes')
+      return fail(400, { code: 'invalid', section: 'destinationIcons' });
+
+    await setDestinationFaviconEnabled(db, session.user.id, enabled === 'yes');
+    redirect(303, '/admin/settings?saved=destinationIcons#destination-icons');
+  },
   personal: async (event) => {
     const { session, db, form } = await authorizeForm(event);
     const locale = form.get('locale');

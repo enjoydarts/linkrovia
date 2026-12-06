@@ -274,7 +274,7 @@
               <div class="record">
                 <DestinationFavicon
                   destinationUrl={link.destinationHref ?? ''}
-                  enabled={data.faviconsAvailable}
+                  enabled={data.destinationIconsEnabled}
                 />
                 <div class="link-addresses">
                   <a

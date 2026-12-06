@@ -7,6 +7,17 @@ const redirectPath = '.wrangler/deploy/config.json';
 const redirect = JSON.parse(await readFile(redirectPath, 'utf8'));
 const configPath = resolve(dirname(redirectPath), redirect.configPath);
 const config = JSON.parse(await readFile(configPath, 'utf8'));
+assert.equal(
+  config.containers?.length ?? 0,
+  0,
+  'The standard build must run without a Container.',
+);
+if (!process.env.LINKROVIA_PAGE_METADATA_SERVICE?.trim()) {
+  assert.ok(
+    !config.services?.some(({ binding }) => binding === 'PAGE_METADATA'),
+    'The standard build must run without a page metadata Worker.',
+  );
+}
 assert.deepEqual(config.triggers.crons, ['15,45 * * * *']);
 assert.equal(config.version_metadata?.binding, 'CF_VERSION_METADATA');
 assert.equal(

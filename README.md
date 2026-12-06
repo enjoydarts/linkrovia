@@ -41,7 +41,7 @@ Linkrovia pairs passkey-based administration with a dashboard rule simulator and
 <details>
 <summary>Open the full screenshot tour</summary>
 
-Screenshots show Linkrovia 1.3.0 with fictional data. Select a thumbnail to open it at full size.
+Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destination icons. Select a thumbnail to open it at full size.
 
 <a href="docs/screenshots/setup.webp"><img src="docs/screenshots/setup.webp" width="48%" alt="Setup wizard for the owner account" /></a>
 <a href="docs/screenshots/domains.webp"><img src="docs/screenshots/domains.webp" width="48%" alt="Domains page with an active short-link hostname and connection drafts" /></a>

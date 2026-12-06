@@ -38,7 +38,7 @@
       locale={data.locale}
       csrfToken={data.csrfToken}
       domains={data.domains}
-      faviconsAvailable={data.faviconsAvailable}
+      destinationIconsEnabled={data.destinationIconsEnabled}
       link={data.link}
       timeZone={data.timeZone}
       error={form?.code === 'temporary_redirect' ? undefined : form?.code}
