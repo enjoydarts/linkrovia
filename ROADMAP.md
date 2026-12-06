@@ -14,4 +14,4 @@ The [release notes](CHANGELOG.md) track releases. Linkrovia has guided Cloudflar
 
 Ideas include more coverage for first-time installs on fresh Cloudflare accounts, CSV migration guidance for other shorteners, and a short product walkthrough. These are candidates for future work.
 
-Share use cases and requests through [GitHub Issues](https://github.com/enjoydarts/linkrovia/issues). See the [development guide](docs/development.md) to get started locally.
+Share use cases and feature ideas in [GitHub Discussions](https://github.com/enjoydarts/linkrovia/discussions). Report bugs in [GitHub Issues](https://github.com/enjoydarts/linkrovia/issues). See the [development guide](docs/development.md) to get started locally.

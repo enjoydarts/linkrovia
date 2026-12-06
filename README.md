@@ -95,7 +95,9 @@ One Cloudflare Worker serves the dashboard, handles redirects, and runs schedule
 
 ## Project and contributions
 
-See the [roadmap](ROADMAP.md) for current priorities. Use [GitHub Issues](https://github.com/enjoydarts/linkrovia/issues) for bugs and feature requests, and see the [development](docs/development.md) and [translation](docs/translation.md) guides to contribute.
+Ask questions, share ideas, and show how you use Linkrovia in [GitHub Discussions](https://github.com/enjoydarts/linkrovia/discussions). Report bugs in [GitHub Issues](https://github.com/enjoydarts/linkrovia/issues).
+
+See the [roadmap](ROADMAP.md) for current priorities and the [development](docs/development.md) and [translation](docs/translation.md) guides to contribute.
 
 For vulnerability reports, follow the [security policy](SECURITY.md). Linkrovia is released under the [MIT License](LICENSE).
 
