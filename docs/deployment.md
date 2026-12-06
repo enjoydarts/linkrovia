@@ -5,7 +5,7 @@ Linkrovia runs on one Cloudflare Worker with a D1 database. The Worker serves th
 ## Install with Deploy to Cloudflare
 
 1. Open [Deploy to Cloudflare](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fenjoydarts%2Flinkrovia), sign in to Cloudflare, and connect GitHub when prompted.
-2. Choose the names for your repository, Worker, and new D1 database. When prompted for `SETUP_TOKEN`, generate and save a private random password of 32–512 characters. Keep `npm run build` and `npm run deploy` as the build and deploy commands.
+2. Choose the names for your repository, Worker, and new D1 database. Cloudflare creates and binds the database, and the deploy command applies migrations. When prompted for `SETUP_TOKEN`, generate and save a private random password of 32–512 characters. Keep `npm run build` and `npm run deploy` as the build and deploy commands.
 3. When the deployment finishes, open the published HTTPS address from **Workers & Pages**. Linkrovia takes you directly to `/setup` on the first visit. The build log also shows the setup link. Follow the [browser setup steps](#set-up-the-owner-account).
 
 For both browser-based installation paths, the deploy command retries the upload without click analytics bindings if Cloudflare returns error `10089`. The build log reports when analytics was deferred. You can finish setup and use short links, then [enable click analytics](#enable-click-analytics) on the same Worker and database.

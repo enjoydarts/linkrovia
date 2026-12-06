@@ -8,16 +8,25 @@
 
 **Your links. Your rules.**
 
-Linkrovia is an open-source URL shortener that runs in your own Cloudflare account. Create branded short links, send visitors to the right destination with smart redirects, and track clicks without managing a server.
+Linkrovia is an open-source URL shortener you deploy to your own Cloudflare account, starting on the free Workers plan. Create branded short links, route visitors with smart redirects, and measure clicks and conversions.
 
-Get started on Cloudflare's free Workers plan with a D1 database and a passkey. You manage your links and data in your own account. [See plan limits and optional paid features](docs/cloudflare-plans.md).
+Password-protected links may exceed the Workers Free CPU limit. [See plan limits and optional paid features](docs/cloudflare-plans.md).
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https%3A%2F%2Fgithub.com%2Fenjoydarts%2Flinkrovia)
 [![CI](https://github.com/enjoydarts/linkrovia/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/enjoydarts/linkrovia/actions/workflows/ci.yml)
 
 [Official website](https://linkrovia.com/) · [Live demo](https://demo.linkrovia.com/) · [Deployment guide](docs/deployment.md) · [Latest release](https://github.com/enjoydarts/linkrovia/releases/latest) · [Changelog](CHANGELOG.md)
 
-Try the live demo without signing in. Create and edit shared short links, explore sample reports, and test redirect rules. You can preview settings in read-only mode.
+Try the live demo with no account. Create and edit shared short links, explore sample reports, and test redirect rules. Settings are available in read-only mode.
+
+## Quick start
+
+1. Select **Deploy to Cloudflare**, sign in to Cloudflare, and connect GitHub.
+2. Name your GitHub copy, Worker, and new D1 database. Cloudflare creates and binds the database. When prompted, generate and save a private random `SETUP_TOKEN` of 32–512 characters.
+3. Open the published HTTPS address, enter the same token, and choose where to open your dashboard. Keep the default `workers.dev` address or connect a hostname you control.
+4. Register your owner passkey and create your first short link.
+
+See the [deployment guide](docs/deployment.md) for existing databases, analytics setup, and troubleshooting.
 
 ## Why Linkrovia?
 
@@ -30,9 +39,15 @@ Try the live demo without signing in. Create and edit shared short links, explor
 
 ### How is this different from Sink?
 
-Sink is also a self-hosted URL shortener for Cloudflare. It documents smart redirects, analytics, an API, and MCP tools, and uses the AGPL-3.0-only license. [Sink v0.3.1 README](https://github.com/miantiao-me/Sink/blob/v0.3.1/README.md) · [Sink license](https://github.com/miantiao-me/Sink/blob/v0.3.1/LICENSE)
+Linkrovia and [Sink](https://github.com/miantiao-me/Sink) are self-hosted URL shorteners for Cloudflare. This comparison covers [Linkrovia v1.4.0](https://github.com/enjoydarts/linkrovia/releases/tag/v1.4.0) and [Sink v0.3.5](https://github.com/miantiao-me/Sink/releases/tag/v0.3.5), checked on December 6, 2026.
 
-Linkrovia pairs passkey-based administration with a dashboard rule simulator and server-side conversion attribution under the MIT License. You can try the link and routing workflows in the [live demo](https://demo.linkrovia.com/).
+| Feature            | Linkrovia v1.4.0                                                                                                                                                                                                                                                          | Sink v0.3.5                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| License            | [MIT](LICENSE)                                                                                                                                                                                                                                                            | [AGPL-3.0-only](https://github.com/miantiao-me/Sink/blob/v0.3.5/LICENSE)                                                               |
+| Cloudflare storage | [D1](docs/deployment.md)                                                                                                                                                                                                                                                  | [D1 and KV](https://github.com/miantiao-me/Sink/blob/v0.3.5/docs/deployment/workers.md)                                                |
+| Admin sign-in      | [Owner and invited-admin passkeys](docs/operations.md#invite-another-administrator)                                                                                                                                                                                       | [Site token, with optional Cloudflare Access](https://github.com/miantiao-me/Sink/blob/v0.3.5/docs/configuration/cloudflare-access.md) |
+| Redirect routing   | [Device, OS, country, region, and language](https://github.com/enjoydarts/linkrovia/blob/v1.4.0/src/lib/server/targeting/index.ts#L5-L25) · [Rule simulator](https://github.com/enjoydarts/linkrovia/blob/v1.4.0/src/routes/admin/links/%5Bid%5D/simulate/%2Bpage.svelte) | [Country and iOS/Android routing](https://github.com/miantiao-me/Sink/blob/v0.3.5/docs/features/links.md#smart-routing)                |
+| Measurement        | [Click analytics and server-side conversion attribution](docs/analytics.md#conversion-setup)                                                                                                                                                                              | [Click analytics with filters](https://github.com/miantiao-me/Sink/blob/v0.3.5/docs/features/analytics.md)                             |
 
 ## Screenshots
 
@@ -66,12 +81,6 @@ Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destinatio
 - **Review performance and link health.** Explore click trends and breakdowns for your instance or individual links, export CSV reports, and compare two completed weeks in Insights. Guardian checks saved redirect chains and public DNS. [Analytics guide](docs/analytics.md)
 - **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Link suggestions can use a public HTTPS page’s title and description when page information retrieval is enabled. [AI settings](docs/analytics.md#enable-ai-assistance)
 - **Operate and integrate.** Import links from CSV, export portable configuration backups, and use scoped API keys for REST or MCP. The dashboard supports 10 languages, light and dark themes, and user-selectable time zones. [Operations guide](docs/operations.md) · [MCP client setup](docs/mcp.md)
-
-## Quick start
-
-1. Select **Deploy to Cloudflare**. Sign in to Cloudflare, connect GitHub, choose a new D1 database, and save a private random `SETUP_TOKEN` of 32–512 characters. [Deployment guide](docs/deployment.md)
-2. Open the published Worker address or the setup link from the build log. Enter your token, choose the management hostname, and register your owner passkey. Keep the default `workers.dev` address or connect a hostname you control. [Domain guide](docs/domains.md)
-3. Create a short link and open it in a browser tab. If deployment deferred click analytics, [enable it on the same installation](docs/deployment.md#enable-click-analytics) and open the link again to record a click. Use **Link analytics** to see the report.
 
 ## Cloudflare plans and costs
 
