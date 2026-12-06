@@ -82,8 +82,14 @@ try {
     mode: 0o600,
   });
   const configArgs = ['--config', configPath];
+  const deployArgs = [
+    'deploy',
+    ...configArgs,
+    '--var',
+    'LINKROVIA_PUBLIC_FETCH_HOSTED:1',
+  ];
   try {
-    runWrangler(['deploy', '--dry-run', ...configArgs]);
+    runWrangler([...deployArgs, '--dry-run']);
     if (!dryRun) {
       runWrangler([
         'd1',
@@ -93,7 +99,7 @@ try {
         '--remote',
         ...configArgs,
       ]);
-      runWrangler(['deploy', ...configArgs]);
+      runWrangler(deployArgs);
     }
   } finally {
     rmSync(configPath, { force: true });

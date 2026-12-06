@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -14,6 +15,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 
 const databaseId = '8f472afc-f2bd-41db-9575-af031ce40630';
 const workerDirectory = '.svelte-kit/cloudflare/worker';
+const hostedFetchArgs = ['--var', 'LINKROVIA_PUBLIC_FETCH_HOSTED:1'];
 let root: string;
 
 function write(path: string, text: string) {
@@ -99,7 +101,15 @@ it('only packages the demo build on a dry run', () => {
   });
   expect(status).toBe(0);
   expect(commands).toHaveLength(1);
-  expect(commands[0]).toContain('--dry-run');
+  const configPath = commands[0][2];
+  expect(dirname(configPath)).toBe(realpathSync(join(root, workerDirectory)));
+  expect(commands[0]).toEqual([
+    'deploy',
+    '--config',
+    configPath,
+    ...hostedFetchArgs,
+    '--dry-run',
+  ]);
 });
 
 it('never migrates a database with the wrong name', () => {
@@ -122,11 +132,11 @@ it('refuses a CI deployment targeting the regular Worker', () => {
 it('packages, migrates the named demo database, and uploads in order', () => {
   const { status, commands } = deploy([]);
   expect(status).toBe(0);
-  expect(
-    commands.map((args) => args.slice(0, args.indexOf('--config'))),
-  ).toEqual([
-    ['deploy', '--dry-run'],
-    ['d1', 'migrations', 'apply', 'DB', '--remote'],
-    ['deploy'],
+  const configPath = commands[0][2];
+  expect(dirname(configPath)).toBe(realpathSync(join(root, workerDirectory)));
+  expect(commands).toEqual([
+    ['deploy', '--config', configPath, ...hostedFetchArgs, '--dry-run'],
+    ['d1', 'migrations', 'apply', 'DB', '--remote', '--config', configPath],
+    ['deploy', '--config', configPath, ...hostedFetchArgs],
   ]);
 });

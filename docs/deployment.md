@@ -69,7 +69,7 @@ To repeat the full check from a fresh Cloudflare account, use the deploy button 
 
 Turnstile is optional after owner setup. The browser challenge and server-side verification have been verified on local Workerd with Cloudflare's test keys. Verification with production keys on a deployed Worker is pending. [Enable Turnstile](operations.md#enable-turnstile) · [Cloudflare Turnstile testing](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 
-For optional AI features, use [AI settings](analytics.md#enable-ai-assistance) after owner setup. Automatic page metadata has [separate deployment requirements](analytics.md#retrieve-page-information-automatically).
+After owner setup, use [AI settings](analytics.md#enable-ai-assistance) to opt in to link suggestions. The standard deployment includes [page information retrieval](analytics.md#retrieve-page-information-automatically) for eligible public HTTPS destinations.
 
 ## Fix a deployment problem
 

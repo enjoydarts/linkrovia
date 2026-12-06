@@ -115,37 +115,65 @@ it('accepts an object response and derives candidates from a destination without
 });
 
 it('retrieves page metadata on suggestion requests with consent and budget', async () => {
-  const fetch = vi.fn(async (_input: string | Request, _init?: RequestInit) =>
-    Response.json({
+  const readMetadata = vi.fn(
+    async (
+      _input: string,
+    ): Promise<{ title: string; description: string } | null> => ({
       title: 'Public article title',
       description: 'A useful summary of the source.',
     }),
   );
   const destination = 'https://example.org/article?ref=routing-test#heading';
   const suggest = () =>
-    suggestLinkDetails(db, ai, 'owner', 'en', '', '', destination, { fetch });
+    suggestLinkDetails(
+      db,
+      ai,
+      'owner',
+      'en',
+      '',
+      '',
+      destination,
+      readMetadata,
+    );
   await setAiSettings(db, { enabled: true, monthlyBudgetMicrousd: 0 });
   expect(await suggest()).toEqual({ code: 'budget' });
-  expect(fetch).not.toHaveBeenCalled();
+  expect(readMetadata).not.toHaveBeenCalled();
 
   await setAiSettings(db, { enabled: true, monthlyBudgetMicrousd: 10_000 });
   call.mockClear();
   expect((await suggest()).code).toBe('generated');
-  expect(fetch).toHaveBeenCalledTimes(1);
-  expect(fetch.mock.calls[0][0]).toBe('https://page-metadata.internal/head');
-  expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual({
-    url: 'https://example.org/article?ref=routing-test',
-  });
+  expect(readMetadata).toHaveBeenCalledExactlyOnceWith(destination);
   const prompt = call.mock.calls[0][1].prompt;
   expect(prompt).toContain('Public article title');
   expect(prompt).toContain('A useful summary of the source.');
   expect(prompt).not.toMatch(/routing-test|#heading/);
 
-  fetch.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  readMetadata.mockResolvedValueOnce(null);
   call.mockClear();
   expect((await suggest()).code).toBe('generated');
   expect(call.mock.calls[0][1].prompt).toContain('example.org');
   expect(call.mock.calls[0][1].prompt).not.toContain('Public article title');
+});
+
+it('uses entered fields and skips retrieval when both are already supplied', async () => {
+  const readMetadata = vi.fn();
+  await setAiSettings(db, { enabled: true, monthlyBudgetMicrousd: 10_000 });
+  call.mockClear();
+  const response = await suggestLinkDetails(
+    db,
+    ai,
+    'owner',
+    'en',
+    'Entered article title',
+    'Entered article description',
+    'https://example.org/article',
+    readMetadata,
+  );
+  expect(response.code).toBe('generated');
+  expect(readMetadata).not.toHaveBeenCalled();
+  const prompt = call.mock.calls[0][1].prompt;
+  expect(prompt).toContain('Entered article title');
+  expect(prompt).toContain('Entered article description');
 });
 
 it('keeps the reservation and sends no follow-up after an ambiguous provider error', async () => {

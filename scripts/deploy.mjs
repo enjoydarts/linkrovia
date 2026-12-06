@@ -21,6 +21,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const redirectPath = resolve(root, '.wrangler/deploy/config.json');
 const wrangler = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
 const analyticsDisabledCode = '[code: 10089]';
+const hostedFetchArgs = ['--var', 'LINKROVIA_PUBLIC_FETCH_HOSTED:1'];
 
 function runWrangler(args) {
   const result = spawnSync(process.execPath, [wrangler, ...args], {
@@ -35,7 +36,13 @@ function upload(configPath, env) {
   return new Promise((resolveUpload, reject) => {
     const child = spawn(
       process.execPath,
-      [wrangler, 'deploy', '--config', relative(root, configPath)],
+      [
+        wrangler,
+        'deploy',
+        '--config',
+        relative(root, configPath),
+        ...hostedFetchArgs,
+      ],
       { cwd: root, env, stdio: ['inherit', 'inherit', 'pipe'] },
     );
     child.stderr.pipe(process.stderr, { end: false });
@@ -172,7 +179,7 @@ try {
 
   // D1 commands do not follow the adapter redirect. Pin both commands to the same build.
   const configArgs = ['--config', relative(root, generatedPath)];
-  runWrangler(['deploy', ...configArgs, '--dry-run']);
+  runWrangler(['deploy', ...configArgs, ...hostedFetchArgs, '--dry-run']);
   if (!dryRun) {
     runWrangler(['d1', 'migrations', 'apply', 'DB', '--remote', ...configArgs]);
     const workersDev =

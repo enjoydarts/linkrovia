@@ -29,19 +29,11 @@ Standard deployments include the Workers AI binding. Requests use the `@cf/meta/
 
 ### Retrieve page information automatically
 
-With the optional private companion Worker connected, **Generate suggestions** can retrieve the destination’s Open Graph title and description from a public HTTPS page. Linkrovia falls back to the page title and standard description for missing Open Graph fields. For each field, text you enter takes priority. The companion pins each DNS result used for a connection and validates each redirect. Request cookies and authorization headers stay on the caller’s side. When metadata is unavailable, suggestions use the information already in the form and hints from the destination address.
+On a standard Cloudflare deployment, sign in and select **Generate suggestions** to look up the destination’s Open Graph title and description from a public HTTPS page. Linkrovia can also use the page’s regular title and description. Each field you enter takes precedence over the retrieved value. If the page cannot be read, suggestions still use the destination URL and the text you enter.
 
-One-click deployment includes AI link suggestions. See [destination icon settings](deployment.md#enable-destination-icons) for the icons shown beside destinations. Under **AI settings → Page information**, owners can open setup instructions or use **Retrieve page information automatically** when the service is connected. The setting defaults to on with the service connected. Turning it off still allows suggestions based on the destination URL and form input.
+The owner can control retrieval in **AI settings → Page information**. The standard deployment uses the application Worker and needs no registration of destination domains. Local development and public demo guest requests skip retrieval. To show icons beside destinations, see [destination icon settings](deployment.md#enable-destination-icons).
 
-To enable the companion, use Workers Paid and a running Docker-compatible container engine. After installing the repository dependencies, authenticate Wrangler to the Cloudflare account that hosts Linkrovia and run this command from the repository root. It deploys a private Worker named `linkrovia-page-metadata`. [Cloudflare container deployment guide](https://developers.cloudflare.com/containers/guides/deploy/)
-
-```sh
-npx wrangler deploy --config services/page-metadata/wrangler.jsonc
-```
-
-In the application Worker’s **Settings → Build → Build variables and secrets**, set `LINKROVIA_PAGE_METADATA_SERVICE` to the companion Worker’s name, then retry the application build. [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
-
-A custom Wrangler configuration can instead declare a service binding named `PAGE_METADATA`. Keep the companion’s public and preview routes disabled and its network limited to the public internet. The monthly AI budget covers model calls. Container usage is metered separately under [Cloudflare Containers pricing](https://developers.cloudflare.com/containers/platform/pricing/).
+Retrieval is rate-limited and uses Cloudflare’s public fetch routing. Linkrovia checks the URL and public DNS before each request, follows at most three validated redirects, and limits retrieval to five seconds and 64 KiB of HTML. Linkrovia makes these requests without forwarding your session cookies or authorization headers. [Cloudflare public fetch routing](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public)
 
 ## Weekly reports and Guardian
 

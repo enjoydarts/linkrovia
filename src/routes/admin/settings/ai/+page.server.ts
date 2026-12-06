@@ -10,6 +10,7 @@ import {
   setPageMetadataEnabled,
 } from '$lib/server/db/preferences';
 import { requireForm, requireSession } from '$lib/server/links/form';
+import { canReadPageMetadata } from '$lib/server/links/page-metadata';
 import { error, fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -31,7 +32,7 @@ export const load = (async (event) => {
     };
   }
   const { db } = requireSession(event);
-  const metadataConnected = Boolean(event.locals.env.PAGE_METADATA);
+  const metadataConnected = canReadPageMetadata(event.url, event.locals.env);
   const [assistance, costHistory, metadataEnabled] = await Promise.all([
     getAssistanceStatus(db, event.locals.env.AI),
     getAiCostHistory(db),
@@ -60,7 +61,7 @@ export const actions = {
     const { db, form, session } = await requireForm(event);
     if (session.user.role !== 'owner') error(403, 'Forbidden');
     if (form.get('intent') === 'pageMetadata') {
-      if (!event.locals.env.PAGE_METADATA)
+      if (!canReadPageMetadata(event.url, event.locals.env))
         return fail(409, { metadataCode: 'unconfigured' as const });
       const enabled = form.has('metadataEnabled');
       if (enabled && form.get('metadataEnabled') !== 'yes')

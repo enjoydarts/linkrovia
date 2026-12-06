@@ -3,7 +3,7 @@ import type { TrafficInsights } from '../analytics/insights';
 import { hex, sha256, uuidV7 } from '../auth/crypto';
 import { generateSlug, isValidSlug } from '../security/slug';
 import { parseDestinationUrl } from '../security/url-policy';
-import { readDestinationMetadata } from '../links/page-metadata';
+import type { ReadPageMetadata } from '../links/page-metadata';
 import {
   AI_LIMITS,
   getAiUsage,
@@ -370,14 +370,17 @@ export async function suggestLinkDetails(
   title: string,
   description: string,
   destination?: string,
-  metadataBinding?: Pick<Fetcher, 'fetch'>,
+  readMetadata?: ReadPageMetadata,
 ): Promise<Outcome<LinkSuggestions>> {
   if (title.length > 200 || description.length > 700)
     return { code: 'input_too_long' };
+  const enteredTitle = redactMetadata(title);
+  const enteredDescription = redactMetadata(description);
   let metadata = null;
   if (
-    metadataBinding &&
+    readMetadata &&
     destination &&
+    (!enteredTitle || !enteredDescription) &&
     ai &&
     validWorkersAiPricing(new Date())
   ) {
@@ -390,13 +393,12 @@ export async function suggestLinkDetails(
       status.dayCalls < AI_LIMITS.callsPerDay &&
       status.monthCalls < AI_LIMITS.callsPerMonth
     )
-      metadata = await readDestinationMetadata(metadataBinding, destination);
+      metadata = await readMetadata(destination);
   }
   const input = {
-    title: redactMetadata(title) || redactMetadata(metadata?.title ?? ''),
+    title: enteredTitle || redactMetadata(metadata?.title ?? ''),
     description:
-      redactMetadata(description) ||
-      redactMetadata(metadata?.description ?? ''),
+      enteredDescription || redactMetadata(metadata?.description ?? ''),
     destination: friendlyDestination(destination),
   };
   if (!input.title && !input.description && !input.destination)

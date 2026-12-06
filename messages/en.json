@@ -886,8 +886,8 @@
       "title": "Page information",
       "enable": "Retrieve page information automatically",
       "help": "Link suggestions can use the title and description from public HTTPS pages when you generate them.",
-      "docs": "Page information setup guide",
-      "unconfigured": "Automatic retrieval requires an optional Worker on Cloudflare Workers Paid. You can still generate link suggestions from the destination address and the text you enter.",
+      "docs": "Page information guide",
+      "unconfigured": "Automatic page information is unavailable for this installation. Link suggestions can still use the destination address and the text you enter.",
       "save": "Save page information settings"
     },
     "title": "Insights",

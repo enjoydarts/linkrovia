@@ -8,6 +8,7 @@ declare global {
         Partial<Pick<Env, 'CLICKS' | 'ANALYTICS_SQL' | 'AI'>> & {
           LINKROVIA_CLICKS_DATASET?: string;
           LINKROVIA_DEMO_MODE?: string;
+          LINKROVIA_PUBLIC_FETCH_HOSTED?: string;
           PAGE_METADATA?: Fetcher;
         };
       demoGuest?: boolean;

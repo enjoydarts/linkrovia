@@ -136,11 +136,16 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     const pageInformation = main.getByRole('region', {
       name: 'Page information',
     });
-    await expect(pageInformation).toContainText('Cloudflare Workers Paid');
+    await expect(pageInformation).toContainText(
+      'Automatic page information is unavailable for this installation.',
+    );
+    await expect(pageInformation).toContainText(
+      'Link suggestions can still use the destination address and the text you enter.',
+    );
     await expect(pageInformation.getByRole('checkbox')).toHaveCount(0);
     await expect(
       pageInformation.getByRole('link', {
-        name: 'Page information setup guide',
+        name: 'Page information guide',
       }),
     ).toHaveAttribute(
       'href',

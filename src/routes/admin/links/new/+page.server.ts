@@ -7,6 +7,8 @@ import {
 import { isPageMetadataEnabled } from '$lib/server/db/preferences';
 import { linkFormDomains, requireLinkForm } from '$lib/server/demo/link-form';
 import { requireDemoView } from '$lib/server/demo/view';
+import { canReadPageMetadata } from '$lib/server/links/page-metadata';
+import { readPublicPageMetadata } from '$lib/server/links/public-page-metadata';
 import { createLink } from '$lib/server/links/store';
 import {
   effectiveTimeZone,
@@ -24,7 +26,7 @@ export const load = (async (event) => {
   return {
     metadataAvailable:
       !event.locals.demoGuest &&
-      Boolean(event.locals.env.PAGE_METADATA) &&
+      canReadPageMetadata(event.url, event.locals.env) &&
       (await isPageMetadataEnabled(db)),
     locale: event.locals.locale,
     domains: await linkFormDomains(event, db),
@@ -71,12 +73,13 @@ export const actions = {
       });
     try {
       const metadata =
-        env.PAGE_METADATA &&
+        !event.locals.demoGuest &&
+        canReadPageMetadata(event.url, env) &&
         (await isPageMetadataEnabled(db)) &&
         (await allowAuthAttempt(event, `page-metadata:${session.user.id}`, {
           byAddress: false,
-        }))
-          ? env.PAGE_METADATA
+        }).catch(() => false))
+          ? readPublicPageMetadata
           : undefined;
       const { code, result } = await suggestLinkDetails(
         db,

@@ -886,8 +886,8 @@
       "title": "Seiteninformationen",
       "enable": "Seiteninformationen automatisch abrufen",
       "help": "Beim Erstellen von Linkvorschlägen können Titel und Beschreibungen öffentlicher HTTPS-Seiten verwendet werden.",
-      "docs": "Anleitung zur Einrichtung des Abrufs von Seiteninformationen",
-      "unconfigured": "Für den automatischen Abruf ist ein optionaler Worker im kostenpflichtigen Cloudflare-Workers-Tarif erforderlich. Sie können weiterhin Vorschläge aus der Zieladresse und Ihren Eingaben erstellen.",
+      "docs": "Leitfaden zu Seiteninformationen",
+      "unconfigured": "In dieser Installation können Seiteninformationen nicht automatisch abgerufen werden. Vorschläge lassen sich weiterhin anhand der Zieladresse und Ihrer Eingaben erstellen.",
       "save": "Einstellungen für Seiteninformationen speichern"
     },
     "title": "Insights",

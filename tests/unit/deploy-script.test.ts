@@ -37,10 +37,11 @@ const config = {
   secrets: { required: ['SETUP_TOKEN'] },
 };
 
+const hostedFetchArgs = ['--var', 'LINKROVIA_PUBLIC_FETCH_HOSTED:1'];
 const originalCommands = [
-  ['deploy', '--config', generatedPath, '--dry-run'],
+  ['deploy', '--config', generatedPath, ...hostedFetchArgs, '--dry-run'],
   ['d1', 'migrations', 'apply', 'DB', '--remote', '--config', generatedPath],
-  ['deploy', '--config', generatedPath],
+  ['deploy', '--config', generatedPath, ...hostedFetchArgs],
 ];
 
 const analyticsDisabled = [
@@ -249,6 +250,7 @@ describe('deployment script', () => {
     expect(retry.args.slice(0, 2)).toEqual(['deploy', '--config']);
     expect(dirname(retry.args[2])).toBe(dirname(generatedPath));
     expect(retry.args[2]).not.toBe(generatedPath);
+    expect(retry.args.slice(3)).toEqual(hostedFetchArgs);
     expect(retry.config).toEqual({
       ...config,
       analytics: undefined,

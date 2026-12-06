@@ -64,7 +64,7 @@ Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destinatio
 
 - **Manage and share links.** Pick an automatic or custom slug, add short-link hostnames, apply UTM templates, and share QR codes. Set a schedule, password, or single redemption when a link needs it. [Domain guide](docs/domains.md)
 - **Review performance and link health.** Explore click trends and breakdowns for your instance or individual links, export CSV reports, and compare two completed weeks in Insights. Guardian checks saved redirect chains and public DNS. [Analytics guide](docs/analytics.md)
-- **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Connect the optional metadata service to retrieve Open Graph titles and descriptions from destination pages. [AI and metadata setup](docs/analytics.md#enable-ai-assistance)
+- **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Link suggestions can use a public HTTPS page’s title and description when page information retrieval is enabled. [AI settings](docs/analytics.md#enable-ai-assistance)
 - **Operate and integrate.** Import links from CSV, export portable configuration backups, and use scoped API keys for REST or MCP. The dashboard supports 10 languages, light and dark themes, and user-selectable time zones. [Operations guide](docs/operations.md) · [MCP client setup](docs/mcp.md)
 
 ## Quick start
@@ -77,7 +77,7 @@ Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destinatio
 
 Workers Free includes **100,000 Worker requests per day per account**. Short-link redirects, dashboard and API requests, and other Workers on the same account can all use that allowance. D1 and Analytics Engine have separate limits.
 
-Passkeys are the standard sign-in method. Existing password sign-ins and password-protected links use scrypt and can hit the Free plan's CPU limit. Consider Workers Paid if you need those features and hit that limit. Automatic page metadata retrieval requires an optional companion service on Workers Paid. Workers AI has its own free allocation and charges may apply on Workers Paid.
+Passkeys are the standard sign-in method. Existing password sign-ins and password-protected links use scrypt and can hit the Free plan's CPU limit. Consider Workers Paid if you need those features and hit that limit. Workers AI has its own free allocation and charges may apply on Workers Paid.
 
 See [Cloudflare plans and costs](docs/cloudflare-plans.md) for current allowances, setup conditions, and links to Cloudflare's pricing.
 

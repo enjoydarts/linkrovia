@@ -886,8 +886,8 @@
       "title": "Informations de la page",
       "enable": "Récupérer automatiquement les informations de la page",
       "help": "Lorsque vous générez des suggestions de lien, le titre et la description des pages HTTPS publiques peuvent être utilisés.",
-      "docs": "Guide de configuration des informations de la page",
-      "unconfigured": "La récupération automatique nécessite un Worker facultatif sur l’offre payante de Cloudflare Workers. Vous pouvez toujours générer des suggestions à partir de l’adresse de destination et du texte saisi.",
+      "docs": "Guide sur les informations de la page",
+      "unconfigured": "Cette installation ne peut pas récupérer automatiquement les informations de la page. Vous pouvez toujours générer des suggestions à partir de l’adresse de destination et du texte saisi.",
       "save": "Enregistrer les paramètres des informations de la page"
     },
     "title": "Insights",

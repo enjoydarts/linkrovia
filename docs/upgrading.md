@@ -9,7 +9,9 @@ Your GitHub deployment copy has its own history. Follow the [upstream repository
 
 ## Upgrade to a build with AI assistance
 
-The AI migrations add instance settings, usage records, and weekly reports to the existing D1 database. The deployment script applies them during the upgrade. AI assistance starts disabled for installations that have yet to configure it. To use it, sign in as the owner, open **AI settings**, and set a budget. Bring forward the `AI` binding if you maintain a custom Wrangler configuration. The private page metadata service is a separate optional installation. [AI settings](analytics.md#enable-ai-assistance) · [Metadata setup](analytics.md#retrieve-page-information-automatically)
+The AI migrations add instance settings, usage records, and weekly reports to the existing D1 database. The deployment script applies them during the upgrade. AI assistance starts disabled for installations that have yet to configure it. To use it, sign in as the owner, open **AI settings**, and set a budget. Bring forward the `AI` binding if you maintain a custom Wrangler configuration. [AI settings](analytics.md#enable-ai-assistance)
+
+If your build configuration still references a retired page metadata Worker, remove the obsolete `LINKROVIA_PAGE_METADATA_SERVICE` build variable or `PAGE_METADATA` service binding before rebuilding. Page information retrieval now runs in the application Worker. Keep the standard `global_fetch_strictly_public` compatibility flag and use `npm run deploy` to enable retrieval on the hosted Worker. For a custom remote deployment command, set the Worker variable `LINKROVIA_PUBLIC_FETCH_HOSTED` to `1` on Cloudflare. [Page information retrieval](analytics.md#retrieve-page-information-automatically)
 
 ## Move scheduled jobs to the application Worker
 

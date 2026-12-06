@@ -1,4 +1,5 @@
 import { isIP } from 'node:net';
+import { normalizeHostname } from '../security/url-policy';
 import { domainHostname } from './connection';
 
 export type DnsResult =
@@ -63,6 +64,14 @@ export async function checkPublicDns(
   send: typeof fetch = fetch,
 ): Promise<DnsResult> {
   if (domainHostname(hostname) !== hostname) return 'dns_unsafe';
+  return checkPublicHostDns(hostname, send);
+}
+
+export async function checkPublicHostDns(
+  hostname: string,
+  send: typeof fetch = fetch,
+): Promise<DnsResult> {
+  if (normalizeHostname(hostname) !== hostname) return 'dns_unsafe';
   try {
     const addresses = (
       await Promise.all([
