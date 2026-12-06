@@ -315,8 +315,12 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
       });
       await detailsTabs.getByRole('link', { name: 'Rule simulator' }).click();
       await expect(page).toHaveURL(`${linkPage}/simulate`);
-      await page.getByLabel('Country code').fill('JP');
-      await page.getByLabel('Region code').fill('JP-13');
+      await page
+        .getByRole('textbox', { name: 'Country code', exact: true })
+        .fill('JP');
+      await page
+        .getByRole('textbox', { name: 'Region code', exact: true })
+        .fill('JP-13');
       await page.getByRole('button', { name: 'Run simulation' }).click();
       const simulation = page.getByRole('region', {
         name: 'Simulation result',
@@ -1814,8 +1818,54 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     );
 
     await tabs.getByRole('link', { name: 'Rule simulator' }).click();
-    await page.getByLabel('Country code').fill('JP');
-    await page.getByLabel('Language tag').fill('ja');
+    const presets = (field: string) =>
+      page.getByRole('button', {
+        name: `${field} Choose from list`,
+        exact: true,
+      });
+    const search = page.getByRole('combobox', { name: 'Search options' });
+    const country = page.getByRole('textbox', {
+      name: 'Country code',
+      exact: true,
+    });
+    const language = page.getByRole('textbox', {
+      name: 'Language tag',
+      exact: true,
+    });
+    await presets('Region code').click();
+    await search.fill('Tokyo');
+    await page
+      .getByRole('option', { name: 'Tokyo JP-13', exact: true })
+      .click();
+    await expect(country).toHaveValue('JP');
+    await expect(
+      page.getByRole('textbox', { name: 'Region code', exact: true }),
+    ).toHaveValue('JP-13');
+    await presets('Country code').click();
+    await search.fill('Vanuatu');
+    await expect(
+      page.getByRole('option', { name: 'Vanuatu VU' }),
+    ).toBeVisible();
+    await search.press('Escape');
+    await expect(presets('Country code')).toBeFocused();
+    await expect(country).toHaveValue('JP');
+    await presets('Language tag').click();
+    await search.fill('Bislama');
+    await expect(
+      page.getByRole('option', { name: 'Bislama bi' }),
+    ).toBeVisible();
+    await search.press('ArrowDown');
+    await search.press('Enter');
+    await expect(language).toHaveValue('bi');
+    await language.fill('ja');
+    await presets('User agent').click();
+    await search.fill('Safari iPhone');
+    await page
+      .getByRole('option', { name: 'Safari · iPhone', exact: true })
+      .click();
+    await expect(
+      page.getByRole('textbox', { name: 'User agent', exact: true }),
+    ).toHaveValue(/Mozilla\/5\.0 .*iPhone.*Safari\//);
     const [simulationRequest] = await Promise.all([
       page.waitForRequest(
         (submission) =>
@@ -1826,7 +1876,9 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     ]);
     const visitor = new URLSearchParams(simulationRequest.postData() ?? '');
     expect(visitor.get('country')).toBe('JP');
+    expect(visitor.get('region')).toBe('JP-13');
     expect(visitor.get('language')).toBe('ja');
+    expect(visitor.get('userAgent')).toContain('iPhone');
     await expect(
       page
         .getByRole('region', { name: 'Simulation result' })

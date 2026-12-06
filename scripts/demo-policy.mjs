@@ -14,6 +14,7 @@ const linkPage =
 const assetTypes = new Set(['script', 'stylesheet', 'font', 'image']);
 const assetPath =
   /^\/(?:@vite\/|@id\/|node_modules\/|src\/|\.svelte-kit-e2e-|_app\/|brand\/)/;
+const messageModule = /^\/messages\/(?:[a-z]{2})(?:-[A-Z]{2})?\.json$/;
 const projectFilePrefix =
   '/@fs' + fileURLToPath(new URL('../', import.meta.url));
 
@@ -40,6 +41,7 @@ export function allowDemoRequest(request, origin) {
     return (
       pages.has(page) ||
       linkPage.test(page) ||
+      (request.resourceType === 'script' && messageModule.test(pathname)) ||
       (assetTypes.has(request.resourceType) && localAsset(pathname))
     );
   }

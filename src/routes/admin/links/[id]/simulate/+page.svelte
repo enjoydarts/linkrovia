@@ -1,6 +1,9 @@
 <script lang="ts">
   import { brand } from '$lib/brand';
   import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
+  import SimulationInput from '$lib/components/links/SimulationInput.svelte';
+  import { countryCodes } from '$lib/links/country-codes';
+  import type { SimulationField } from '$lib/links/simulation-presets';
   import { simulationMessages } from './messages';
   import type { PageProps } from './$types';
 
@@ -13,6 +16,25 @@
     { name: 'language', placeholder: 'ja' },
   ] as const;
   let result = $derived(form?.result);
+  let values = $derived(
+    form?.values ?? { userAgent: '', country: '', region: '', language: '' },
+  );
+  let regionCountry = $derived(values.country.trim().toUpperCase());
+  let regionFilter = $derived(
+    countryCodes.includes(regionCountry) ? regionCountry : '',
+  );
+
+  function updateVisitor(
+    name: SimulationField,
+    value: string,
+    selected: boolean,
+  ) {
+    const country =
+      name === 'region' && selected && !values.country.trim()
+        ? value.split('-')[0]
+        : values.country;
+    values = { ...values, country, [name]: value };
+  }
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
@@ -32,20 +54,23 @@
       {#each fields as { name, placeholder } (name)}
         {@const invalid = form?.invalidFields?.includes(name)}
         <div class={['space-y-1.5', { 'user-agent': name === 'userAgent' }]}>
-          <label for="simulate-{name}" class="block text-sm font-medium">
+          <label
+            id="simulate-{name}-label"
+            for="simulate-{name}"
+            class="block text-sm font-medium"
+          >
             {m[name]}
           </label>
-          <input
-            id="simulate-{name}"
+          <SimulationInput
             {name}
             {placeholder}
-            defaultValue={form?.values[name] ?? ''}
+            locale={data.locale}
+            country={regionFilter}
+            value={values[name]}
             maxlength={data.limits[name]}
-            spellcheck="false"
-            autocomplete="off"
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? `simulate-${name}-error` : undefined}
-            class="admin-control w-full"
+            {invalid}
+            messages={m}
+            onvalue={(value, selected) => updateVisitor(name, value, selected)}
           />
           {#if invalid}
             <p id="simulate-{name}-error" class="text-sm text-negative">

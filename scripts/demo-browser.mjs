@@ -142,11 +142,17 @@ async function verifyDemo(page, origin) {
   const result = page.getByRole('region', { name: 'Simulation result' });
   await page.getByRole('button', { name: 'Run simulation' }).click();
   await result.getByText('The default destination applies.').waitFor();
-  await page.getByLabel('Country code').fill('JP');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page
+    .getByRole('button', { name: 'Country code Choose from list' })
+    .click();
+  await page.getByRole('combobox', { name: 'Search options' }).fill('Japan');
+  await page.getByRole('option', { name: 'Japan JP', exact: true }).click();
   await page.getByRole('button', { name: 'Run simulation' }).click();
   await result
     .getByText('https://example.com/ja/launch', { exact: true })
     .waitFor();
+  await page.setViewportSize({ width: 1280, height: 720 });
 
   await page.goto(origin + '/admin/guardian');
   await page.getByLabel('Link to check').selectOption(demoGuardianLinkId);
