@@ -39,14 +39,19 @@ describe('public OpenAPI contract', () => {
         pathStart,
         nextPath < 0 ? document.length : nextPath,
       );
-      for (const method of source.matchAll(
-        /export const (GET|POST|PUT|PATCH|DELETE)\b/g,
-      )) {
-        expect(
-          operationBlock,
-          `OpenAPI is missing ${method[1]} ${path}`,
-        ).toContain(`    ${method[1].toLowerCase()}:`);
-      }
+      const implemented = new Set(
+        [...source.matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\b/g)].map(
+          (match) => match[1].toLowerCase(),
+        ),
+      );
+      const documented = new Set(
+        [
+          ...operationBlock.matchAll(/^    (get|post|put|patch|delete):$/gm),
+        ].map((match) => match[1]),
+      );
+      expect(documented, `OpenAPI methods differ for ${path}`).toEqual(
+        implemented,
+      );
     }
   });
 
@@ -56,5 +61,16 @@ describe('public OpenAPI contract', () => {
     expect(document).toContain('ownerCookie:');
     expect(document).toContain('X-CSRF-Token');
     expect(document).toContain('application/problem+json');
+  });
+
+  it('provides a unique client operation ID for each endpoint', () => {
+    const methods = [
+      ...document.matchAll(/^    (get|post|put|patch|delete):$/gm),
+    ];
+    const ids = [...document.matchAll(/^      operationId: (\w+)$/gm)].map(
+      (match) => match[1],
+    );
+    expect(ids).toHaveLength(methods.length);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

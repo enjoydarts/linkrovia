@@ -22,27 +22,31 @@ export function linkRepresentation(
     ...publicFields,
     utmConfig,
     shortUrl: shortUrl(link, origin),
-    rules: rules.flatMap((rule) => {
-      const conditions = parseConditions(
-        rule.conditionsJson ?? [
-          {
-            type: rule.ruleType,
-            operator: rule.operator,
-            value: rule.ruleValue,
-          },
-        ],
-      );
-      const destination = parseDestinationUrl(rule.destinationUrl);
-      if (!conditions || !destination) return [];
-      return [
-        {
-          id: rule.id,
-          conditions,
-          isActive: rule.isActive === 1,
-          priority: rule.priority,
-          destinationUrl: destination.href,
-        },
-      ];
-    }),
+    rules: rulesRepresentation(rules),
   };
+}
+
+export function rulesRepresentation(rules: readonly TargetingRule[]) {
+  return rules.flatMap((rule) => {
+    const conditions = parseConditions(
+      rule.conditionsJson ?? [
+        {
+          type: rule.ruleType,
+          operator: rule.operator,
+          value: rule.ruleValue,
+        },
+      ],
+    );
+    const destination = parseDestinationUrl(rule.destinationUrl);
+    if (!conditions || !destination) return [];
+    return [
+      {
+        id: rule.id,
+        conditions,
+        isActive: rule.isActive === 1,
+        priority: rule.priority,
+        destinationUrl: destination.href,
+      },
+    ];
+  });
 }

@@ -4,9 +4,15 @@ import {
   getUtmTemplate,
   updateUtmTemplate,
 } from '$lib/server/utm/templates';
-import { invalidFields, withJson, withScope } from '../../../http';
+import { invalidFields, payload, withJson, withScope } from '../../../http';
 import { missingTemplate, staleTemplate, templateResponse } from '../response';
 import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = (event) =>
+  withScope(event, 'links:read', async (db) => {
+    const template = await getUtmTemplate(db, event.params.id);
+    return template ? payload(template) : missingTemplate();
+  });
 
 export const PATCH: RequestHandler = (event) =>
   withScope(event, 'links:write', (db) =>

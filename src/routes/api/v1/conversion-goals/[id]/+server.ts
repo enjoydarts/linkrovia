@@ -17,6 +17,12 @@ import type { RequestHandler } from './$types';
 const missing = () =>
   problem(404, 'goal_not_found', 'The conversion goal could not be found.');
 
+export const GET: RequestHandler = (event) =>
+  withScope(event, 'analytics:read', async (db) => {
+    const goal = await getGoal(db, event.params.id);
+    return goal ? payload(goal) : missing();
+  });
+
 export const PATCH: RequestHandler = (event) =>
   withScope(event, 'conversions:manage', (db) =>
     withJson(event, async (body) => {

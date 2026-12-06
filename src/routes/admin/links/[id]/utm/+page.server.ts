@@ -6,16 +6,14 @@ import {
   isDemoEditableLink,
   listLinkRules,
 } from '$lib/server/links/store';
-import {
-  parseUtmConfig,
-  parseUtmValues,
-  previewUtm,
-  utmKeys,
-  type UtmConfig,
-} from '$lib/server/utm';
+import { parseUtmValues, previewUtm, utmKeys } from '$lib/server/utm';
 import { getUtmTemplate, listUtmTemplates } from '$lib/server/utm/templates';
 import type { Actions, PageServerLoad, RequestEvent } from './$types';
-import { saveLinkUtm } from './state.server';
+import {
+  readStoredLinkUtm,
+  replaceDestinationUtm,
+  saveLinkUtm,
+} from '$lib/server/utm/link-settings';
 
 const demoTemplate = {
   id: 'demo-newsletter',
@@ -26,14 +24,6 @@ const demoTemplate = {
     utm_campaign: 'demo',
   },
 };
-
-function storedConfig(json: string | null): UtmConfig {
-  try {
-    return json ? (parseUtmConfig(JSON.parse(json)) ?? {}) : {};
-  } catch {
-    return {};
-  }
-}
 
 async function input(event: RequestEvent) {
   const { db, demo, actorId, form } = await requireLinkForm(event, 32 * 1024);
@@ -92,7 +82,7 @@ export const load = (async (event) => {
     rules: await listLinkRules(db, link.id, { unprotectedOnly }),
     templates: demo ? [demoTemplate] : await listUtmTemplates(db),
     canEditLink: !demo || (await isDemoEditableLink(db, link.id, demo)),
-    config: storedConfig(link.utmConfigJson),
+    config: readStoredLinkUtm(link.utmConfigJson),
     utmKeys,
   };
 }) satisfies PageServerLoad;
@@ -114,25 +104,17 @@ export const actions = {
       !(await isDemoEditableLink(result.db, result.link.id, result.demo))
     )
       error(403, 'Forbidden');
-    const config = storedConfig(result.link.utmConfigJson);
-    if (result.target === 'default') {
-      if (Object.keys(result.values).length) config.default = result.values;
-      else delete config.default;
-    } else {
-      const rules = { ...config.rules };
-      if (Object.keys(result.values).length)
-        rules[result.target] = result.values;
-      else delete rules[result.target];
-      if (Object.keys(rules).length) config.rules = rules;
-      else delete config.rules;
-    }
-    const json = Object.keys(config).length ? JSON.stringify(config) : null;
+    const config = replaceDestinationUtm(
+      result.link.utmConfigJson,
+      result.target === 'default' ? null : result.target,
+      result.values,
+    );
     const updated = await saveLinkUtm(result.db, {
       actorId: result.actorId,
       demo: result.demo,
       id: result.link.id,
       expected: result.stamp,
-      json,
+      json: config ? JSON.stringify(config) : null,
     });
     if (!updated)
       return fail(409, { issue: 'conflict' as const, draft: result.draft });

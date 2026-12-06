@@ -25,6 +25,7 @@ tags:
 paths:
   /links:
     get:
+      operationId: listLinks
       tags: [Links]
       summary: List links
       x-required-scope: 'links:read'
@@ -47,6 +48,7 @@ paths:
           default: { $ref: '#/components/responses/Problem' },
         }
     post:
+      operationId: createLink
       tags: [Links]
       summary: Create a link
       x-required-scope: 'links:write'
@@ -68,6 +70,7 @@ paths:
   /links/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: getLink
       tags: [Links]
       summary: Get a link
       x-required-scope: 'links:read'
@@ -86,8 +89,13 @@ paths:
           default: { $ref: '#/components/responses/Problem' },
         }
     patch:
+      operationId: updateLink
       tags: [Links]
       summary: Update a link
+      description: >-
+        Omitting rules keeps them. Providing rules replaces the collection with
+        new rule IDs and discards its rule-specific UTM settings. Use PUT
+        /links/{id}/rules to retain existing IDs and their UTM settings.
       x-required-scope: 'links:write'
       requestBody: { $ref: '#/components/requestBodies/JsonLinkUpdate' }
       responses:
@@ -106,6 +114,7 @@ paths:
           '409': { $ref: '#/components/responses/Problem' },
         }
     delete:
+      operationId: deleteLink
       tags: [Links]
       summary: Soft-delete a link
       x-required-scope: 'links:write'
@@ -119,6 +128,7 @@ paths:
         }
   /links/import/validate:
     post:
+      operationId: validateLinkImport
       tags: [Links]
       summary: Validate a CSV import
       x-required-scope: 'links:write'
@@ -131,6 +141,7 @@ paths:
         }
   /links/import:
     post:
+      operationId: importLinks
       tags: [Links]
       summary: Import links from CSV data
       x-required-scope: 'links:write'
@@ -144,6 +155,7 @@ paths:
   /links/{id}/analytics:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: getLinkAnalytics
       tags: [Analytics]
       summary: Get link analytics
       x-required-scope: 'analytics:read'
@@ -169,6 +181,7 @@ paths:
   /links/{id}/analytics.csv:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: exportLinkAnalytics
       tags: [Analytics]
       summary: Export link analytics as CSV
       x-required-scope: 'analytics:read'
@@ -199,6 +212,7 @@ paths:
   /links/{id}/protection:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     put:
+      operationId: setLinkProtection
       tags: [Links]
       summary: Configure link protection
       x-required-scope: 'links:write'
@@ -208,35 +222,168 @@ paths:
           '204': { description: Updated },
           default: { $ref: '#/components/responses/Problem' },
         }
+  /links/{id}/rules:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: listLinkRules
+      tags: [Links]
+      summary: List a link's routing rules and their IDs
+      x-required-scope: 'links:read'
+      responses:
+        '200': { $ref: '#/components/responses/LinkRules' }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: setLinkRules
+      tags: [Links]
+      summary: Replace a link's routing rules while retaining supplied IDs
+      description: >-
+        Send the complete desired collection and the current link updatedAt.
+        An existing ID must belong to this link and appear once. Retained IDs
+        keep their UTM settings. Omitted rules and their UTM settings are removed.
+        An omitted or null ID creates a rule. An empty array removes all rules.
+        A successful update disables conversion tracking for the link.
+      x-required-scope: 'links:write'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [updatedAt, rules]
+              properties:
+                updatedAt: { $ref: '#/components/schemas/Version' }
+                rules:
+                  type: array
+                  maxItems: 20
+                  items: { $ref: '#/components/schemas/RuleUpdate' }
+      responses:
+        '200': { $ref: '#/components/responses/LinkRules' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /links/{id}/health:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getLinkHealth
+      tags: [Links]
+      summary: Check a saved link for local redirect loops and DNS issues
+      description: Checks up to eight hops through this installation and may check public DNS. It does not fetch the destination page.
+      x-required-scope: 'links:read'
+      responses:
+        '200':
+          description: Link health assessment
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, result]
+                properties:
+                  id: { type: string }
+                  result: { $ref: '#/components/schemas/LinkHealth' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        default: { $ref: '#/components/responses/Problem' }
+  /links/{id}/utm:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put:
+      operationId: setLinkUtm
+      tags: [UTM]
+      summary: Replace UTM settings for one link destination
+      description: >-
+        Omit ruleId or send null to select the fallback destination. Otherwise
+        use a saved rule ID from this link. Template values are copied at write
+        time and explicit values override them. Omitting both clears the
+        selected destination's settings. Other destinations keep their values.
+      x-required-scope: 'links:write'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [updatedAt]
+              properties:
+                updatedAt: { $ref: '#/components/schemas/Version' }
+                ruleId:
+                  {
+                    type: [string, 'null'],
+                    pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$',
+                  }
+                templateId:
+                  {
+                    type: [string, 'null'],
+                    pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$',
+                  }
+                values: { $ref: '#/components/schemas/UtmValues' }
+      responses:
+        '200':
+          description: Updated UTM configuration and link version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, updatedAt, utmConfig]
+                properties:
+                  id: { type: string }
+                  updatedAt: { $ref: '#/components/schemas/Version' }
+                  utmConfig: { $ref: '#/components/schemas/UtmConfig' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
+  /links/{id}/conversion-tracking:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getLinkConversionTracking
+      tags: [Conversions]
+      summary: Read a link's conversion tracking settings
+      x-required-scope: 'analytics:read'
+      responses:
+        '200': { $ref: '#/components/responses/LinkConversionTracking' }
+        default: { $ref: '#/components/responses/Problem' }
+    put:
+      operationId: setLinkConversionTracking
+      tags: [Conversions]
+      summary: Enable or disable conversion tracking for a link
+      description: Requires an API key issued by the owner. Only 302 and 307 redirects are eligible for tracking.
+      x-required-scope: 'conversions:manage'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [updatedAt, enabled]
+              properties:
+                updatedAt: { $ref: '#/components/schemas/Version' }
+                enabled: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/LinkConversionTracking' }
+        '409': { $ref: '#/components/responses/Problem' }
+        default: { $ref: '#/components/responses/Problem' }
   /links/{id}/qr:
     parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getLinkQr
+      tags: [Links]
+      summary: Read the existing default QR code and download URLs
+      description: Returns qr as null until the default QR code has been generated.
+      x-required-scope: 'links:read'
+      responses:
+        '200': { $ref: '#/components/responses/LinkQr' }
+        default: { $ref: '#/components/responses/Problem' }
     post:
+      operationId: createLinkQr
       tags: [Links]
       summary: Ensure the default QR code
+      description: Generates the default QR code once and returns the existing code on repeated requests.
       x-required-scope: 'links:write'
       responses:
-        {
-          '200':
-            {
-              description: OK,
-              content:
-                {
-                  application/json:
-                    {
-                      schema:
-                        {
-                          type: object,
-                          required: [id],
-                          properties: { id: { type: string } },
-                        },
-                    },
-                },
-            },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200': { $ref: '#/components/responses/LinkQr' }
+        default: { $ref: '#/components/responses/Problem' }
   /links/{id}/qr.svg:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: downloadLinkQrSvg
       tags: [Links]
       summary: Get a link QR code as SVG
       x-required-scope: 'links:read'
@@ -252,6 +399,7 @@ paths:
   /links/{id}/qr.png:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: downloadLinkQrPng
       tags: [Links]
       summary: Get a link QR code as PNG
       x-required-scope: 'links:read'
@@ -268,17 +416,25 @@ paths:
   /links/{id}/simulate:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
+      operationId: simulateRedirect
       tags: [Links]
       summary: Simulate link targeting rules
       x-required-scope: 'links:read'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SimulationInput' }
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Simulated redirect without recording a click or consuming a link
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Simulation' }
+        default: { $ref: '#/components/responses/Problem' }
   /analytics/overview:
     get:
+      operationId: getAnalyticsOverview
       tags: [Analytics]
       summary: Get account analytics overview
       x-required-scope: 'analytics:read'
@@ -303,15 +459,25 @@ paths:
         }
   /domains:
     get:
+      operationId: listDomains
       tags: [Domains]
       summary: List domains
       x-required-scope: 'links:read'
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Registered domains
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Domain' }
+        default: { $ref: '#/components/responses/Problem' }
     post:
+      operationId: createDomain
       tags: [Domains]
       summary: Add a draft domain
       x-required-scope: 'domains:write'
@@ -333,25 +499,45 @@ paths:
             },
         }
       responses:
-        {
-          '201': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '201':
+          description: Draft domain
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Domain' }
+        default: { $ref: '#/components/responses/Problem' }
   /domains/preflight:
     post:
+      operationId: checkDomainAvailability
       tags: [Domains]
       summary: Diagnose custom-domain connectivity (owner session)
       security: [{ ownerCookie: [] }]
       parameters: [{ $ref: '#/components/parameters/Csrf' }]
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [hostname, token]
+              dependentRequired: { accountId: [zoneId], zoneId: [accountId] }
+              properties:
+                hostname: { type: string, format: hostname }
+                token:
+                  {
+                    type: string,
+                    writeOnly: true,
+                    minLength: 32,
+                    maxLength: 128,
+                  }
+                accountId: { type: string }
+                zoneId: { type: string }
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200': { $ref: '#/components/responses/Json' }
+        default: { $ref: '#/components/responses/Problem' }
   /domains/{id}/connection:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:
+      operationId: getDomainConnection
       tags: [Domains]
       summary: Read custom-domain connection status (owner session)
       security: [{ ownerCookie: [] }]
@@ -363,6 +549,7 @@ paths:
   /domains/{id}/connect:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
+      operationId: connectDomain
       tags: [Domains]
       summary: Start custom-domain verification (owner session)
       security: [{ ownerCookie: [] }]
@@ -376,6 +563,7 @@ paths:
   /domains/{id}/verify:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
+      operationId: verifyDomainConnection
       tags: [Domains]
       summary: Verify a custom domain (owner session)
       security: [{ ownerCookie: [] }]
@@ -389,49 +577,97 @@ paths:
   /domains/{id}/disconnect:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
+      operationId: disconnectDomain
       tags: [Domains]
       summary: Disconnect a custom domain (owner session)
       security: [{ ownerCookie: [] }]
       parameters: [{ $ref: '#/components/parameters/Csrf' }]
-      requestBody: { $ref: '#/components/requestBodies/JsonConfirmation' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [confirmed, version]
+              properties:
+                confirmed: { const: true }
+                version:
+                  {
+                    type: integer,
+                    description: Current version from the domain connection status.,
+                  }
       responses:
-        {
-          '204': { description: Disconnected },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { const: disconnected }
+        default: { $ref: '#/components/responses/Problem' }
   /utm/templates:
     get:
+      operationId: listUtmTemplates
       tags: [UTM]
       summary: List UTM templates
       x-required-scope: 'links:read'
       responses:
         {
-          '200': { $ref: '#/components/responses/Json' },
+          '200': { $ref: '#/components/responses/UtmTemplateList' },
           default: { $ref: '#/components/responses/Problem' },
         }
     post:
+      operationId: createUtmTemplate
       tags: [UTM]
       summary: Create a UTM template
       x-required-scope: 'links:write'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/UtmTemplateFields'
+                - required: [name, values]
       responses:
         {
-          '201': { $ref: '#/components/responses/Json' },
+          '201': { $ref: '#/components/responses/UtmTemplate' },
           default: { $ref: '#/components/responses/Problem' },
         }
   /utm/templates/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getUtmTemplate
+      tags: [UTM]
+      summary: Get a UTM template
+      x-required-scope: 'links:read'
+      responses:
+        '200': { $ref: '#/components/responses/UtmTemplate' }
+        default: { $ref: '#/components/responses/Problem' }
     patch:
+      operationId: updateUtmTemplate
       tags: [UTM]
       summary: Update a UTM template
       x-required-scope: 'links:write'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/UtmTemplateFields'
+                - required: [updatedAt]
+                  properties:
+                    updatedAt: { $ref: '#/components/schemas/Version' }
       responses:
         {
-          '200': { $ref: '#/components/responses/Json' },
+          '200': { $ref: '#/components/responses/UtmTemplate' },
           default: { $ref: '#/components/responses/Problem' },
         }
     delete:
+      operationId: deleteUtmTemplate
       tags: [UTM]
       summary: Delete a UTM template
       x-required-scope: 'links:write'
@@ -443,48 +679,95 @@ paths:
         }
   /utm/preview:
     post:
+      operationId: previewUtm
       tags: [UTM]
       summary: Preview UTM changes
       x-required-scope: 'links:read'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [destinationUrl, values]
+              properties:
+                destinationUrl: { $ref: '#/components/schemas/Destination' }
+                values: { $ref: '#/components/schemas/UtmValues' }
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Original and composed destination URLs
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [before, after]
+                properties:
+                  before: { type: string, format: uri }
+                  after: { type: string, format: uri }
+        default: { $ref: '#/components/responses/Problem' }
   /conversion-goals:
     get:
+      operationId: listConversionGoals
       tags: [Conversions]
       summary: List conversion goals
       x-required-scope: 'analytics:read'
       responses:
         {
-          '200': { $ref: '#/components/responses/Json' },
+          '200': { $ref: '#/components/responses/ConversionGoalList' },
           default: { $ref: '#/components/responses/Problem' },
         }
     post:
+      operationId: createConversionGoal
       tags: [Conversions]
       summary: Create a conversion goal
       x-required-scope: 'conversions:manage'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ConversionGoalFields'
+                - required: [name, eventName]
+              unevaluatedProperties: false
       responses:
         {
-          '201': { $ref: '#/components/responses/Json' },
+          '201': { $ref: '#/components/responses/ConversionGoal' },
           default: { $ref: '#/components/responses/Problem' },
         }
   /conversion-goals/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: getConversionGoal
+      tags: [Conversions]
+      summary: Get a conversion goal
+      x-required-scope: 'analytics:read'
+      responses:
+        '200': { $ref: '#/components/responses/ConversionGoal' }
+        default: { $ref: '#/components/responses/Problem' }
     patch:
+      operationId: updateConversionGoal
       tags: [Conversions]
       summary: Update a conversion goal
+      description: The goal's eventName and linkId are fixed at creation.
       x-required-scope: 'conversions:manage'
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/ConversionGoalFields'
+                - minProperties: 1
+              unevaluatedProperties: false
       responses:
         {
-          '200': { $ref: '#/components/responses/Json' },
+          '200': { $ref: '#/components/responses/ConversionGoal' },
           default: { $ref: '#/components/responses/Problem' },
         }
     delete:
+      operationId: deleteConversionGoal
       tags: [Conversions]
       summary: Delete a conversion goal
       x-required-scope: 'conversions:manage'
@@ -495,21 +778,28 @@ paths:
         }
   /conversions/events:
     post:
+      operationId: recordConversionEvent
       tags: [Conversions]
       summary: Record a server-to-server conversion event
       x-required-scope: 'conversions:write'
       parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
-      requestBody: { $ref: '#/components/requestBodies/Json' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConversionEvent' }
       responses:
         {
-          '201': { $ref: '#/components/responses/Json' },
-          '200': { $ref: '#/components/responses/Json' },
+          '201': { $ref: '#/components/responses/ConversionEventReceipt' },
+          '200': { $ref: '#/components/responses/ConversionEventReceipt' },
+          '429': { $ref: '#/components/responses/RateLimited' },
           default: { $ref: '#/components/responses/Problem' },
         }
   /conversions/analytics:
     get:
+      operationId: getConversionAnalytics
       tags: [Conversions]
-      summary: Read conversion analytics
+      summary: Read conversion analytics for a date range of up to 30 days
       x-required-scope: 'analytics:read'
       parameters:
         [
@@ -518,39 +808,83 @@ paths:
           { $ref: '#/components/parameters/Timezone' },
         ]
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Conversion totals and attribution by goal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConversionAnalytics' }
+        default: { $ref: '#/components/responses/Problem' }
   /backup/export:
     post:
+      operationId: exportBackup
       tags: [Backup]
       summary: Export a versioned configuration backup
       security: [{ ownerCookie: [] }]
-      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+        - name: X-Backup-Manifest
+          in: header
+          description: Use the replace manifest from backup validation to request a download receipt.
+          schema: { type: string }
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Backup file
+          headers:
+            X-Backup-Download:
+              description: Download receipt provided when exporting with a valid replace manifest.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { type: object, additionalProperties: true }
+        default: { $ref: '#/components/responses/Problem' }
   /backup/validate:
     post:
+      operationId: validateBackup
       tags: [Backup]
       summary: Validate a configuration backup
       security: [{ ownerCookie: [] }]
-      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+        - name: mode
+          in: query
+          schema: { type: string, enum: [merge, replace], default: merge }
+        - name: conflict
+          in: query
+          schema: { type: string, enum: [skip, overwrite], default: skip }
       requestBody: { $ref: '#/components/requestBodies/Json' }
       responses:
-        {
-          '200': { $ref: '#/components/responses/Json' },
-          default: { $ref: '#/components/responses/Problem' },
-        }
+        '200':
+          description: Validation result and manifest for the restore request
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [manifest, preview]
+                properties:
+                  manifest: { type: string }
+                  preview: { type: object, additionalProperties: true }
+        default: { $ref: '#/components/responses/Problem' }
   /backup/restore:
     post:
+      operationId: restoreBackup
       tags: [Backup]
       summary: Restore a validated configuration backup
       security: [{ ownerCookie: [] }]
-      parameters: [{ $ref: '#/components/parameters/Csrf' }]
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+        - name: X-Backup-Manifest
+          in: header
+          required: true
+          description: The validation manifest for this file and owner session.
+          schema: { type: string }
+        - name: X-Backup-Confirm
+          in: header
+          description: Required for replace mode.
+          schema: { const: replace }
+        - name: X-Backup-Download
+          in: header
+          description: Required for replace mode. Use the receipt from the pre-restore backup export.
+          schema: { type: string }
       requestBody: { $ref: '#/components/requestBodies/Json' }
       responses:
         {
@@ -559,6 +893,7 @@ paths:
         }
   /settings/export:
     get:
+      operationId: exportSettings
       tags: [Backup]
       summary: Export non-secret application settings
       security: [{ ownerCookie: [] }]
@@ -591,7 +926,7 @@ components:
       {
         name: limit,
         in: query,
-        schema: { type: integer, minimum: 1, maximum: 100, default: 50 },
+        schema: { type: integer, minimum: 1, maximum: 100, default: 30 },
       }
     Cursor: { name: cursor, in: query, schema: { type: string } }
     UpdatedAt:
@@ -677,7 +1012,7 @@ components:
         in: header,
         required: true,
         schema:
-          { type: string, minLength: 1, maxLength: 128, pattern: '^[ -~]+$' },
+          { type: string, minLength: 1, maxLength: 128, pattern: '^[!-~]+$' },
       }
   requestBodies:
     Json:
@@ -720,7 +1055,7 @@ components:
                     required: [mode, updatedAt],
                     properties:
                       {
-                        mode: { type: string },
+                        mode: { $ref: '#/components/schemas/ProtectionMode' },
                         password: { type: string },
                         updatedAt: { type: integer, minimum: 0 },
                       },
@@ -745,6 +1080,126 @@ components:
           },
       }
   responses:
+    LinkRules:
+      description: Saved routing rules and the current link version
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, updatedAt, rules]
+            properties:
+              id: { type: string }
+              updatedAt: { $ref: '#/components/schemas/Version' }
+              rules:
+                type: array
+                items: { $ref: '#/components/schemas/SavedRule' }
+    LinkQr:
+      description: Default QR code metadata
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, qr]
+            properties:
+              id: { type: string }
+              qr:
+                oneOf:
+                  - type: 'null'
+                  - type: object
+                    required: [url, svgUrl, pngUrl]
+                    properties:
+                      url:
+                        type: string
+                        format: uri
+                        description: Public tracked short URL encoded in the QR image.
+                      svgUrl:
+                        {
+                          type: string,
+                          format: uri-reference,
+                          description: Authenticated SVG download on the management origin.,
+                        }
+                      pngUrl:
+                        {
+                          type: string,
+                          format: uri-reference,
+                          description: Authenticated PNG download on the management origin.,
+                        }
+    LinkConversionTracking:
+      description: Tracking settings and current link version
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [id, updatedAt, enabled, eligible]
+            properties:
+              id: { type: string }
+              updatedAt: { $ref: '#/components/schemas/Version' }
+              enabled: { type: boolean }
+              eligible:
+                {
+                  type: boolean,
+                  description: Whether the link uses a 302 or 307 redirect.,
+                }
+    UtmTemplate:
+      description: UTM template
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/UtmTemplate' }
+    UtmTemplateList:
+      description: UTM templates
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                items: { $ref: '#/components/schemas/UtmTemplate' }
+    ConversionGoal:
+      description: Conversion goal
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ConversionGoal' }
+    ConversionGoalList:
+      description: Conversion goals
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data:
+                type: array
+                items: { $ref: '#/components/schemas/ConversionGoal' }
+    ConversionEventReceipt:
+      description: Conversion receipt, returned with duplicate true when reusing the same goal and idempotency key.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [receipt, duplicate]
+            properties:
+              duplicate: { type: boolean }
+              receipt:
+                type: object
+                required: [id, goalId, linkId, occurredAt, status]
+                properties:
+                  id: { type: string }
+                  goalId: { type: string }
+                  linkId: { type: [string, 'null'] }
+                  occurredAt:
+                    { type: integer, description: Unix epoch seconds. }
+                  status: { type: string, enum: [accepted, unattributed] }
+    RateLimited:
+      description: API-key rate limit exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer }
+          description: Seconds to wait before retrying.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     Json:
       {
         description: JSON response,
@@ -798,11 +1253,292 @@ components:
           },
       }
   schemas:
+    Domain:
+      type: object
+      required: [id, hostname, isActive, connectionStatus]
+      properties:
+        id: { type: string }
+        hostname: { type: string }
+        isActive: { type: boolean }
+        connectionStatus: { type: string }
+    Version:
+      type: integer
+      format: int64
+      minimum: 0
+      description: Current updatedAt value from the server, expressed in Unix epoch seconds. Use the exact value for conditional writes.
+    Destination:
+      type: string
+      format: uri
+      pattern: '^[Hh][Tt][Tt][Pp][Ss]?://'
+      description: Public HTTP or HTTPS destination URL.
+    ProtectionMode:
+      type: string
+      enum: [none, password, one_time, password_one_time]
+    RuleConditionType:
+      type: string
+      enum: [os, device, country, region, language]
+    RuleCondition:
+      type: object
+      additionalProperties: false
+      required: [type, operator, value]
+      properties:
+        type: { $ref: '#/components/schemas/RuleConditionType' }
+        operator: { type: string, enum: [eq, base_language] }
+        value: { type: string, minLength: 1, maxLength: 128 }
+      if:
+        properties:
+          operator: { const: base_language }
+      then:
+        properties:
+          type: { const: language }
+    RuleConditions:
+      type: array
+      minItems: 1
+      maxItems: 5
+      items: { $ref: '#/components/schemas/RuleCondition' }
+    RuleWriteFields:
+      type: object
+      required: [priority, destinationUrl]
+      properties:
+        priority: { type: integer }
+        destinationUrl: { $ref: '#/components/schemas/Destination' }
+        isActive: { type: boolean, default: true }
+      oneOf:
+        - required: [conditions]
+          properties:
+            conditions: { $ref: '#/components/schemas/RuleConditions' }
+        - required: [type, value]
+          properties:
+            type: { $ref: '#/components/schemas/RuleConditionType' }
+            operator:
+              {
+                type: [string, 'null'],
+                enum: [eq, base_language, null],
+                default: eq,
+              }
+            value: { type: string, minLength: 1, maxLength: 128 }
+          if:
+            required: [operator]
+            properties:
+              operator: { const: base_language }
+          then:
+            properties:
+              type: { const: language }
+    RuleInput:
+      $ref: '#/components/schemas/RuleWriteFields'
+      unevaluatedProperties: false
+    RuleUpdate:
+      $ref: '#/components/schemas/RuleWriteFields'
+      properties:
+        id:
+          {
+            type: [string, 'null'],
+            pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$',
+          }
+      unevaluatedProperties: false
+    SavedRule:
+      type: object
+      required: [id, priority, destinationUrl, isActive, conditions]
+      properties:
+        id: { type: string }
+        priority: { type: integer }
+        destinationUrl: { $ref: '#/components/schemas/Destination' }
+        isActive: { type: boolean }
+        conditions: { $ref: '#/components/schemas/RuleConditions' }
+    LinkHealth:
+      type: object
+      required: [status, checkedHops, loop, dns]
+      properties:
+        status:
+          type: string
+          enum:
+            [
+              loop,
+              inactive_or_missing,
+              protected,
+              expired,
+              outside_local_chain,
+              limit_reached,
+            ]
+        checkedHops: { type: integer, minimum: 0, maximum: 8 }
+        loop:
+          type: array
+          items:
+            type: object
+            required: [hostname, slug]
+            properties:
+              hostname: { type: string }
+              slug: { type: string }
+        dns:
+          type: [string, 'null']
+          enum: [public_dns, dns_pending, dns_unsafe, dns_unavailable, null]
+    SimulationInput:
+      type: object
+      additionalProperties: false
+      properties:
+        os:
+          {
+            type: string,
+            enum: [ios, ipados, android, windows, macos, linux, other],
+          }
+        device: { type: string, enum: [mobile, tablet, desktop, other] }
+        country:
+          { type: string, description: ISO alpha-2 country code or unknown. }
+        region:
+          {
+            type: string,
+            description: Country-prefixed region code such as JP-13 or unknown.,
+          }
+        language: { type: string, description: BCP 47 language tag or unknown. }
+        referrer: { type: [string, 'null'], format: uri }
+        at:
+          {
+            type: integer,
+            description: Unix epoch seconds. Defaults to the current time.,
+          }
+    Simulation:
+      type: object
+      required:
+        [
+          matchedRuleId,
+          destinationUrl,
+          fallbackUsed,
+          reasonCodes,
+          blockedReason,
+        ]
+      properties:
+        matchedRuleId: { type: [string, 'null'] }
+        destinationUrl: { type: [string, 'null'], format: uri }
+        fallbackUsed: { type: boolean }
+        reasonCodes: { type: array, items: { type: string } }
+        blockedReason: { type: [string, 'null'] }
+    UtmValues:
+      type: object
+      description: Use a single name per parameter. The primary fields also accept source, medium, campaign, term and content as aliases.
+      propertyNames:
+        enum:
+          [
+            utm_source,
+            utm_medium,
+            utm_campaign,
+            utm_term,
+            utm_content,
+            utm_id,
+            utm_source_platform,
+            utm_creative_format,
+            utm_marketing_tactic,
+            source,
+            medium,
+            campaign,
+            term,
+            content,
+          ]
+      additionalProperties: { type: string, maxLength: 256 }
+    UtmConfig:
+      type: [object, 'null']
+      additionalProperties: false
+      properties:
+        default: { $ref: '#/components/schemas/UtmValues' }
+        rules:
+          type: object
+          maxProperties: 20
+          propertyNames: { pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$' }
+          additionalProperties: { $ref: '#/components/schemas/UtmValues' }
+    UtmTemplateFields:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+        description: { type: [string, 'null'], maxLength: 256 }
+        values:
+          $ref: '#/components/schemas/UtmValues'
+          minProperties: 1
+    UtmTemplate:
+      allOf:
+        - $ref: '#/components/schemas/UtmTemplateFields'
+        - required: [id, name, description, values, createdAt, updatedAt]
+          properties:
+            id: { type: string }
+            createdAt: { type: integer, format: int64 }
+            updatedAt: { $ref: '#/components/schemas/Version' }
+    ConversionGoalFields:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        eventName: { type: string, pattern: '^[a-z][a-z0-9_-]{0,63}$' }
+        linkId:
+          {
+            type: [string, 'null'],
+            pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$',
+          }
+        attributionWindowHours:
+          { type: integer, minimum: 1, maximum: 720, default: 24 }
+        isActive: { type: boolean, default: true }
+    ConversionGoal:
+      allOf:
+        - $ref: '#/components/schemas/ConversionGoalFields'
+        - required:
+            [id, name, eventName, linkId, attributionWindowHours, isActive]
+          properties:
+            id: { type: string }
+    ConversionEvent:
+      type: object
+      required: [goalId, occurredAt]
+      additionalProperties: false
+      properties:
+        goalId: { type: string, pattern: '^[A-Za-z0-9][A-Za-z0-9_-]{0,95}$' }
+        occurredAt:
+          oneOf:
+            - { type: integer, minimum: 0, description: Unix epoch seconds. }
+            - {
+                type: string,
+                format: date-time,
+                description: UTC event time with a Z suffix.,
+              }
+        clickRef: { type: [string, 'null'], maxLength: 113 }
+    ConversionAnalytics:
+      type: object
+      required: [meta, data]
+      properties:
+        meta:
+          type: object
+          required: [from, to, timezone, dateBasis, rateBasis]
+          properties:
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+            timezone: { type: string }
+            dateBasis: { type: string, enum: [UTC, local] }
+            rateBasis: { const: recorded_click_cohort }
+        data:
+          type: array
+          items:
+            type: object
+            required:
+              [
+                goalId,
+                goalName,
+                archived,
+                total,
+                attributed,
+                unattributed,
+                eligibleClicks,
+                rate,
+                partialUtcDays,
+              ]
+            properties:
+              goalId: { type: string }
+              goalName: { type: string }
+              archived: { type: boolean }
+              total: { type: integer }
+              attributed: { type: integer }
+              unattributed: { type: integer }
+              eligibleClicks: { type: integer }
+              rate: { type: [number, 'null'] }
+              partialUtcDays: { type: boolean }
     LinkFields:
       type: object
       properties:
         domainId: { type: string }
-        destinationUrl: { type: string, format: uri, pattern: '^https?://' }
+        destinationUrl: { $ref: '#/components/schemas/Destination' }
         slug: { type: [string, 'null'] }
         title: { type: [string, 'null'], maxLength: 200 }
         redirectType:
@@ -812,33 +1548,25 @@ components:
         expiresAt: { type: [integer, 'null'], format: int64 }
         tags:
           { type: array, maxItems: 20, items: { type: string, maxLength: 50 } }
-        rules:
-          {
-            type: array,
-            maxItems: 20,
-            items:
-              {
-                type: object,
-                required: [destinationUrl, priority],
-                properties:
-                  {
-                    destinationUrl: { type: string, format: uri },
-                    priority: { type: integer },
-                    isActive: { type: boolean },
-                  },
-              },
-          }
-        utmConfig: { type: [object, 'null'], additionalProperties: true }
+        utmConfig: { $ref: '#/components/schemas/UtmConfig' }
+    LinkWriteFields:
+      allOf:
+        - $ref: '#/components/schemas/LinkFields'
+        - properties:
+            rules:
+              type: array
+              maxItems: 20
+              items: { $ref: '#/components/schemas/RuleInput' }
     LinkInput:
       allOf:
         [
-          { $ref: '#/components/schemas/LinkFields' },
+          { $ref: '#/components/schemas/LinkWriteFields' },
           { required: [domainId, destinationUrl] },
         ]
     LinkUpdate:
       allOf:
         [
-          { $ref: '#/components/schemas/LinkFields' },
+          { $ref: '#/components/schemas/LinkWriteFields' },
           {
             required: [updatedAt],
             properties: { updatedAt: { type: integer, minimum: 0 } },
@@ -847,17 +1575,45 @@ components:
     Link:
       allOf:
         [
-          { $ref: '#/components/schemas/LinkInput' },
+          { $ref: '#/components/schemas/LinkFields' },
           {
             type: object,
-            required: [id, shortUrl, createdAt, updatedAt, rules],
+            required:
+              [
+                id,
+                domainId,
+                hostname,
+                slug,
+                destinationUrl,
+                title,
+                redirectType,
+                isActive,
+                startsAt,
+                expiresAt,
+                tags,
+                utmConfig,
+                shortUrl,
+                createdAt,
+                updatedAt,
+                rules,
+                protectionMode,
+                consumedAt,
+              ],
             properties:
               {
                 id: { type: string },
+                hostname: { type: string },
+                slug: { type: string },
                 shortUrl: { type: string, format: uri },
                 createdAt: { type: integer, format: int64 },
-                updatedAt: { type: integer, format: int64 },
-                rules: { type: array },
+                updatedAt: { $ref: '#/components/schemas/Version' },
+                rules:
+                  {
+                    type: array,
+                    items: { $ref: '#/components/schemas/SavedRule' },
+                  },
+                protectionMode: { $ref: '#/components/schemas/ProtectionMode' },
+                consumedAt: { type: [integer, 'null'], format: int64 },
               },
           },
         ]

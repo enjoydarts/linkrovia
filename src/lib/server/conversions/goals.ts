@@ -159,22 +159,32 @@ export async function setLinkTracking(
   db: D1Database,
   id: string,
   enabled: boolean,
+  version?: { updatedAt: number; actorId: string },
 ) {
-  return (
-    (await db
+  const update = db
+    .prepare(
+      `UPDATE links SET conversion_tracking = ?1, updated_at = MAX(unixepoch(), updated_at + 1)
+    WHERE id = ?2 AND deleted_at IS NULL AND (?1 = 0 OR redirect_type IN (302, 307))
+      AND (?3 IS NULL OR updated_at = ?3) RETURNING id`,
+    )
+    .bind(Number(enabled), id, version?.updatedAt ?? null);
+  if (!version) return (await update.first('id')) !== null;
+  const [result] = await db.batch<{ id: string }>([
+    update,
+    db
       .prepare(
-        `UPDATE links SET conversion_tracking = ?, updated_at = MAX(unixepoch(), updated_at + 1)
-    WHERE id = ? AND deleted_at IS NULL AND (? = 0 OR redirect_type IN (302, 307)) RETURNING id`,
+        `INSERT INTO audit_events (id, user_id, action, entity_type, entity_id)
+         SELECT ?, ?, 'link.updated', 'link', ? WHERE changes() = 1`,
       )
-      .bind(Number(enabled), id, Number(enabled))
-      .first('id')) !== null
-  );
+      .bind(uuidV7(), version.actorId, id),
+  ]);
+  return result.results[0]?.id === id;
 }
 
 export async function getLinkTracking(db: D1Database, id: string) {
   const row = await db
     .prepare(
-      `SELECT l.id, l.slug, d.hostname, l.conversion_tracking AS enabled,
+      `SELECT l.id, l.slug, d.hostname, l.updated_at AS updatedAt, l.conversion_tracking AS enabled,
     l.redirect_type IN (302, 307) AS eligible FROM links l JOIN domains d ON d.id = l.domain_id
     WHERE l.id = ? AND l.deleted_at IS NULL`,
     )
@@ -183,6 +193,7 @@ export async function getLinkTracking(db: D1Database, id: string) {
       id: string;
       slug: string;
       hostname: string;
+      updatedAt: number;
       enabled: number;
       eligible: number;
     }>();

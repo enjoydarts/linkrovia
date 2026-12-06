@@ -1,9 +1,9 @@
 # Model Context Protocol
 
-Linkrovia exposes link management and click analytics to MCP clients over Streamable HTTP.
+Linkrovia exposes link management, redirect rules, UTM settings, QR codes, and reports to MCP clients over Streamable HTTP. See the [REST API guide](api.md) for HTTP endpoints and request examples.
 
 1. As the owner, enable MCP under **MCP** in the admin console. Copy the endpoint from this page. It ends in `/mcp` and uses the instance's management hostname.
-2. In **API keys**, create a dedicated key for the client. Select `mcp:connect` and the scopes for the tools you need. Start with `links:read` to read links. Add `analytics:read` for reports or `links:write` for link changes and new UTM templates.
+2. In **API keys**, create a dedicated key for the client. Select `mcp:connect` and the scopes for the tools you need. Start with `links:read` to read links. Add `analytics:read` for reports, `links:write` for link and UTM changes, or `conversions:manage` to manage conversion goals.
 3. Open the matching client example on the **MCP** page and merge it into your existing client settings. The file examples use environment variables or a password prompt to keep the key out of your settings. Set each environment variable on the host where the client runs and restart it so it picks up the value.
 4. Confirm the client discovers Linkrovia's tools and try a read-only tool such as `list_links` if your key includes `links:read`.
 
@@ -38,15 +38,38 @@ The endpoint accepts stateless Streamable HTTP and requires the `Authorization: 
 
 ChatGPT custom plugins require OAuth for authenticated MCP connections. Linkrovia's endpoint uses a scoped API key, so direct connection through ChatGPT's custom plugin setup is unavailable. [ChatGPT MCP authentication](https://developers.openai.com/plugins/build/auth)
 
-| Scope            | Tools                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `links:read`     | `list_links`, `get_link`, `simulate_redirect`, `validate_routing_rule`, `simulate_routing_rule`, `list_domains`, `list_utm_templates` |
-| `analytics:read` | `get_link_analytics`, `get_analytics_summary`, `list_anomalies`                                                                       |
-| `links:write`    | `create_link`, `update_link`, `disable_link`, `create_utm_template`                                                                   |
+## Tools and permissions
 
-The tools use the same link validation and permissions as the REST API. `update_link` and `disable_link` require the current `updatedAt` value. DNS changes, backup restores, and one-time redemptions stay outside MCP. The admin audit records the key ID and tool name for tool calls.
+Every key needs `mcp:connect`. Tool discovery lists the operations available to that key's scopes and role. A read-only reporting client can use `mcp:connect` and `analytics:read`.
 
-`get_analytics_summary` compares two completed seven-day periods in UTC. `list_anomalies` returns large changes from that comparison. Both tools use aggregate analytics and can run with Linkrovia AI disabled. For a client that only reads reports, issue a key with `mcp:connect` and `analytics:read`.
+| Additional scope     | Tools                                                                                                                                                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links:read`         | `list_links`, `get_link`, `list_link_rules`, `get_link_health`, `get_link_qr`, `download_link_qr_png`, `simulate_redirect`, `validate_routing_rule`, `simulate_routing_rule`, `list_domains`, `list_utm_templates`, `get_utm_template`, `preview_utm` |
+| `links:write`        | `create_link`, `update_link`, `disable_link`, `delete_link`, `set_link_rules`, `create_link_qr`, `set_link_protection`, `create_utm_template`, `update_utm_template`, `delete_utm_template`, `set_link_utm`                                           |
+| `analytics:read`     | `get_link_analytics`, `get_analytics_overview`, `get_analytics_summary`, `list_anomalies`, `get_link_conversion_tracking`, `list_conversion_goals`, `get_conversion_goal`, `get_conversion_analytics`                                                 |
+| `conversions:manage` | `create_conversion_goal`, `update_conversion_goal`, `delete_conversion_goal`, `set_link_conversion_tracking` (owner-issued key only)                                                                                                                  |
+
+The MCP endpoint rate-limits each key, accepts request bodies up to 256 KiB, and checks the origin when a client supplies an `Origin` header. Tools apply the same validation and permissions as the corresponding REST operations. Linkrovia's MCP audit entry records the user, key ID, and tool name. Tool arguments and key secrets stay out of that entry. Manage DNS, API keys, and backups through their dedicated interfaces. Conversion event intake remains a separate REST integration, and visitors redeem one-time links through the redirect flow.
+
+## Manage links
+
+Use `list_links` or `get_link` to find a link ID and its current `updatedAt` version. Supply that version to update, disable, delete, or change link settings. If a write reports `stale_link`, read the current state and review any changes before retrying. Use `get_link_health` to check the saved link's routing and DNS health.
+
+For route management, start with `list_link_rules`. `set_link_rules` replaces the whole rule list using the link version returned by that read. Keep the ID of each rule you want to retain, so references and rule-specific UTM settings stay attached. Omit the ID or supply null for a new rule. An empty array removes all saved rules. Run `simulate_redirect` with a hypothetical visitor to test the saved routing. Updating the rules turns off conversion tracking for the link. Review the new destinations before enabling it again.
+
+Use `get_link_qr` to check if a QR code exists. If `qr` is null, `create_link_qr` creates the default QR code. The QR result includes the public redirect URL and relative REST download paths for SVG and PNG. Resolve those paths against the management origin and use a key with `links:read` to download them. `download_link_qr_png` returns an MCP image content block containing base64 PNG data so clients with image support can display it directly.
+
+`set_link_protection` accepts `none`, `password`, `one_time`, or `password_one_time` with the current link version. If you supply a password, the MCP client receives it as a tool argument and may store it in transcripts or logs. Enter passwords in the admin console or submit them directly via REST when the client retains arguments.
+
+## Apply UTM values
+
+Use `preview_utm` to inspect a destination URL with UTM values. Read a template with `get_utm_template` before updating or deleting it so you have its current `updatedAt` version. To apply UTM values, call `set_link_utm` with the link ID and current link version. Omit `ruleId` for the default destination or use an ID returned by `list_link_rules` for a rule destination. Supply a `templateId` to copy the template's current values and use `values` to override individual fields. Template edits leave values already applied to links intact. Omit both `templateId` and `values` to clear the selected destination's UTM settings.
+
+## Read reports and manage conversions
+
+Use `get_analytics_overview` for instance-wide click analytics and `get_link_analytics` for a single link. `get_analytics_summary` compares the two most recent completed seven-day periods in UTC. `list_anomalies` returns large changes from that comparison. Both use aggregate analytics and can run with Linkrovia AI disabled.
+
+Use `get_link_conversion_tracking` to check whether tracking is enabled and whether the link is eligible. With an owner-issued key that includes `conversions:manage`, use `set_link_conversion_tracking` and the current link version to opt a link in or out. Opt-in requires a 302 or 307 redirect. Conversion goals can apply across the instance or to one link. The goal's event name and link assignment are set at creation. `delete_conversion_goal` archives the goal and retains its event history. `get_conversion_analytics` reads conversion summaries for a date range of up to 30 days.
 
 ## Draft routing
 

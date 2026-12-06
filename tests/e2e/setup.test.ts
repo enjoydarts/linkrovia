@@ -1223,7 +1223,10 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
 
     await page.locator('[name=name]').fill('MCP write key');
     await page.locator('[name=scope][value="mcp:connect"]').check();
+    await page.locator('[name=scope][value="links:read"]').check();
     await page.locator('[name=scope][value="links:write"]').check();
+    await page.locator('[name=scope][value="analytics:read"]').check();
+    await page.locator('[name=scope][value="conversions:manage"]').check();
     await page.locator('form[action="?/create"] button[type=submit]').click();
     authorizedHeaders.Authorization =
       'Bearer ' +
@@ -1244,10 +1247,54 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     expect(
       (await request.get('/mcp-fixture', { maxRedirects: 0 })).status(),
     ).toBe(302);
+    const configured = await readMessage(
+      await rpc('tools/call', {
+        name: 'set_link_rules',
+        arguments: {
+          id,
+          updatedAt,
+          rules: [
+            {
+              priority: 1,
+              destinationUrl: 'https://example.org/jp',
+              conditions: [{ type: 'country', operator: 'eq', value: 'JP' }],
+            },
+          ],
+        },
+      }),
+    );
+    expect(configured.result.structuredContent.rules).toMatchObject([
+      { id: expect.any(String), destinationUrl: 'https://example.org/jp' },
+    ]);
+    const linkEndpoint = `/api/v1/links/${id}`;
+    const tracking = await request.put(`${linkEndpoint}/conversion-tracking`, {
+      headers: authorizedHeaders,
+      data: {
+        updatedAt: configured.result.structuredContent.updatedAt,
+        enabled: true,
+      },
+    });
+    expect(tracking.status()).toBe(200);
+    const trackingState = await tracking.json();
+    expect(trackingState).toMatchObject({ id, enabled: true, eligible: true });
+
+    const qr = await readMessage(
+      await rpc('tools/call', { name: 'create_link_qr', arguments: { id } }),
+    );
+    expect(qr.result.structuredContent).toMatchObject({
+      id,
+      qr: { pngUrl: `${linkEndpoint}/qr.png` },
+    });
+    const png = await request.get(qr.result.structuredContent.qr.pngUrl, {
+      headers: authorizedHeaders,
+    });
+    expect(png.status()).toBe(200);
+    expect(png.headers()['content-type']).toBe('image/png');
+
     const disabled = await readMessage(
       await rpc('tools/call', {
         name: 'disable_link',
-        arguments: { id, updatedAt },
+        arguments: { id, updatedAt: trackingState.updatedAt },
       }),
     );
     expect(disabled.result.structuredContent).toMatchObject({

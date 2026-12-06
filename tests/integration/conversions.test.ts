@@ -211,6 +211,36 @@ it('clears privacy opt-in when the destination changes', async () => {
   expect(await issue(link.id)).toBeNull();
 });
 
+it('guards versioned link tracking updates with a single audit event', async () => {
+  await db
+    .prepare(
+      "INSERT INTO links (id, domain_id, slug, destination_url) VALUES ('tracking', 'domain', 'tracking', 'https://example.org/')",
+    )
+    .run();
+  const original = await getLinkTracking(db, 'tracking');
+  if (!original) throw new Error('Missing link');
+
+  const results = await Promise.all(
+    [true, false].map((enabled) =>
+      setLinkTracking(db, 'tracking', enabled, {
+        updatedAt: original.updatedAt,
+        actorId: 'owner',
+      }),
+    ),
+  );
+  expect(results.filter(Boolean)).toHaveLength(1);
+  const updated = await getLinkTracking(db, 'tracking');
+  expect(updated?.updatedAt).toBeGreaterThan(original.updatedAt);
+  expect(updated?.enabled).toBe(results[0]);
+  expect(
+    await db
+      .prepare(
+        "SELECT user_id, COUNT(*) AS count FROM audit_events WHERE action = 'link.updated' AND entity_id = 'tracking'",
+      )
+      .first(),
+  ).toMatchObject({ user_id: 'owner', count: 1 });
+});
+
 it('rejects unknown fields and invalid date ranges in input', () => {
   expect(
     parseConversionEvent({

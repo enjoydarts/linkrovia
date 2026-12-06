@@ -1,5 +1,6 @@
 import type { CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import type { RequestEvent, RequestHandler } from '@sveltejs/kit';
+import { Buffer } from 'node:buffer';
 import { z } from 'zod';
 import { loadTrafficInsights } from '../analytics/insights';
 import type { ApiKeyScope, authorizeApiKey } from '../auth/api-keys';
@@ -34,15 +35,37 @@ export const mcpToolScopes = {
   create_link: 'links:write',
   update_link: 'links:write',
   disable_link: 'links:write',
+  delete_link: 'links:write',
+  list_link_rules: 'links:read',
+  set_link_rules: 'links:write',
+  get_link_health: 'links:read',
+  get_link_qr: 'links:read',
+  create_link_qr: 'links:write',
+  download_link_qr_png: 'links:read',
+  set_link_protection: 'links:write',
+  get_link_conversion_tracking: 'analytics:read',
+  set_link_conversion_tracking: 'conversions:manage',
   simulate_redirect: 'links:read',
   validate_routing_rule: 'links:read',
   simulate_routing_rule: 'links:read',
   get_link_analytics: 'analytics:read',
+  get_analytics_overview: 'analytics:read',
   get_analytics_summary: 'analytics:read',
   list_anomalies: 'analytics:read',
   list_domains: 'links:read',
   list_utm_templates: 'links:read',
+  get_utm_template: 'links:read',
   create_utm_template: 'links:write',
+  update_utm_template: 'links:write',
+  delete_utm_template: 'links:write',
+  preview_utm: 'links:read',
+  set_link_utm: 'links:write',
+  list_conversion_goals: 'analytics:read',
+  get_conversion_goal: 'analytics:read',
+  create_conversion_goal: 'conversions:manage',
+  update_conversion_goal: 'conversions:manage',
+  delete_conversion_goal: 'conversions:manage',
+  get_conversion_analytics: 'analytics:read',
 } as const satisfies Record<string, ApiKeyScope>;
 
 const id = z.string().regex(/^[a-z0-9_-]{1,100}$/i);
@@ -112,6 +135,60 @@ const linkUpdate = z
   .partial()
   .extend({ id, updatedAt: version });
 
+const linkVersion = z.strictObject({ id, updatedAt: version });
+const savedRuleId = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,63}$/i);
+const savedRule = z.union([
+  rule.options[0].extend({ id: savedRuleId.nullable().optional() }),
+  rule.options[1].extend({ id: savedRuleId.nullable().optional() }),
+]);
+const template = z.strictObject({
+  name: z.string().min(1).max(80),
+  description: z.string().max(256).nullable().optional(),
+  values: utmValues,
+});
+const conversionGoal = z.strictObject({
+  name: z.string().min(1).max(120),
+  eventName: z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/),
+  linkId: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]{0,95}$/i)
+    .nullable()
+    .optional(),
+  attributionWindowHours: z.int().min(1).max(720).optional(),
+  isActive: z.boolean().optional(),
+});
+const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const reportDates = {
+  from: date.optional(),
+  to: date.optional(),
+  tz: z.string().max(100).optional(),
+};
+const analyticsFilters = {
+  ...reportDates,
+  range: z.enum(['24h', '7d', '30d', '90d', '1y', 'all']).optional(),
+  granularity: z.enum(['hour', 'day', 'week', 'month']).optional(),
+  ruleId: id.optional(),
+  source: z.enum(['link', 'qr']).optional(),
+  dimension: z
+    .enum([
+      'country',
+      'region',
+      'referrer',
+      'device',
+      'os',
+      'browser',
+      'rule',
+      'source',
+      'traffic',
+      'link',
+    ])
+    .optional(),
+  filter: z.string().max(32).optional(),
+  key: z.string().max(255).optional(),
+};
+
+type Operation = 'read' | 'create' | 'change';
+
 function toolError(
   message: string,
   structuredContent?: Result,
@@ -141,17 +218,31 @@ export function registerMcpTools(
     description: string,
     inputSchema: z.ZodType<Args>,
     run: (args: Args, signal: AbortSignal) => Promise<CallToolResult>,
+    {
+      operation = 'read',
+      openWorld = false,
+      ownerOnly = false,
+    }: {
+      operation?: Operation;
+      openWorld?: boolean;
+      ownerOnly?: boolean;
+    } = {},
   ) {
     const scope = mcpToolScopes[name];
-    if (!principal.scopes.includes(scope)) return;
+    if (
+      !principal.scopes.includes(scope) ||
+      (ownerOnly && principal.role !== 'owner')
+    )
+      return;
     server.registerTool(
       name,
       {
         description,
         inputSchema,
         annotations: {
-          readOnlyHint: scope !== 'links:write',
-          openWorldHint: false,
+          readOnlyHint: operation === 'read',
+          destructiveHint: operation === 'change',
+          openWorldHint: openWorld,
         },
       },
       async (args, ctx) => {
@@ -183,15 +274,20 @@ export function registerMcpTools(
   }
 
   async function rest<P extends Params, Route extends RouteId>(
-    handler: RequestHandler<P, Route>,
+    handler: RequestHandler<P, Route> | Promise<RequestHandler<P, Route>>,
     route: Route,
     params: P,
-    method: 'GET' | 'POST' | 'PATCH',
+    method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE',
     signal: AbortSignal,
     {
       query,
       body,
-    }: { query?: Record<string, string | number>; body?: object } = {},
+      png,
+    }: {
+      query?: Record<string, string | number | undefined>;
+      body?: object;
+      png?: true;
+    } = {},
   ): Promise<CallToolResult> {
     const path = route.replace('[id]', () => encodeURIComponent(params.id));
     const url = new URL(path, event.url);
@@ -207,7 +303,9 @@ export function registerMcpTools(
       body: body ? JSON.stringify(body) : undefined,
       signal,
     });
-    const response = await handler({
+    const response = await (
+      await handler
+    )({
       ...event,
       locals: { ...event.locals, session: null },
       params,
@@ -217,15 +315,30 @@ export function registerMcpTools(
     });
     if (response.status >= 500)
       return toolError('Linkrovia could not complete the tool request.');
-    const result = await response.json<Result>();
     if (!response.ok) {
+      const result = await response.json<Result>();
       return toolError('Linkrovia rejected the tool request.', {
         status: response.status,
         code: result.code,
         fieldErrors: result.fieldErrors,
       });
     }
-    return toolResult(result);
+    if (response.status === 204) return toolResult({ success: true });
+    if (png) {
+      const mimeType = 'image/png';
+      if (response.headers.get('content-type') !== mimeType)
+        return toolError('Linkrovia did not return a PNG image.');
+      return {
+        content: [
+          {
+            type: 'image',
+            mimeType,
+            data: Buffer.from(await response.arrayBuffer()).toString('base64'),
+          },
+        ],
+      };
+    }
+    return toolResult(await response.json<Result>());
   }
 
   register(
@@ -258,6 +371,7 @@ export function registerMcpTools(
     z.strictObject(linkFields),
     (body, signal) =>
       rest(createLink, '/api/v1/links', {}, 'POST', signal, { body }),
+    { operation: 'create' },
   );
   register(
     'update_link',
@@ -265,15 +379,181 @@ export function registerMcpTools(
     linkUpdate,
     ({ id, ...body }, signal) =>
       rest(updateLink, '/api/v1/links/[id]', { id }, 'PATCH', signal, { body }),
+    { operation: 'change' },
   );
   register(
     'disable_link',
     'Deactivate an existing link using its current updatedAt value.',
-    z.strictObject({ id, updatedAt: version }),
+    linkVersion,
     ({ id, updatedAt }, signal) =>
       rest(updateLink, '/api/v1/links/[id]', { id }, 'PATCH', signal, {
         body: { updatedAt, isActive: false },
       }),
+    { operation: 'change' },
+  );
+  register(
+    'delete_link',
+    'Delete a link using its current updatedAt value.',
+    linkVersion,
+    ({ id, updatedAt }, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/+server').then(
+          (route) => route.DELETE,
+        ),
+        '/api/v1/links/[id]',
+        { id },
+        'DELETE',
+        signal,
+        { query: { updatedAt } },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'list_link_rules',
+    'List the saved redirect rules and current link updatedAt value.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/rules/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/links/[id]/rules',
+        params,
+        'GET',
+        signal,
+      ),
+  );
+  register(
+    'set_link_rules',
+    'Replace saved redirect rules and their priorities. Keep each existing rule ID to preserve its identity. Omit the ID or use null for new rules. An empty list removes all rules.',
+    linkVersion.extend({ rules: z.array(savedRule).max(20) }),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/rules/+server').then(
+          (route) => route.PUT,
+        ),
+        '/api/v1/links/[id]/rules',
+        { id },
+        'PUT',
+        signal,
+        { body },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'get_link_health',
+    'Evaluate saved redirect and DNS health for a link.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/health/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/links/[id]/health',
+        params,
+        'GET',
+        signal,
+      ),
+    { openWorld: true },
+  );
+  register(
+    'get_link_qr',
+    'Get the saved link QR code and its download URLs.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/qr/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/links/[id]/qr',
+        params,
+        'GET',
+        signal,
+      ),
+  );
+  register(
+    'create_link_qr',
+    'Create the default QR code for a link or return its existing QR code.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/qr/+server').then(
+          (route) => route.POST,
+        ),
+        '/api/v1/links/[id]/qr',
+        params,
+        'POST',
+        signal,
+      ),
+    { operation: 'create' },
+  );
+  register(
+    'download_link_qr_png',
+    'Download the saved link QR code as a PNG image.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/qr.png/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/links/[id]/qr.png',
+        params,
+        'GET',
+        signal,
+        { png: true },
+      ),
+  );
+  register(
+    'set_link_protection',
+    'Change link protection using the current updatedAt value. Supplying a password sends it through your MCP client. Use the admin console or REST directly if your client records tool arguments.',
+    linkVersion.extend({
+      mode: z.enum(['none', 'password', 'one_time', 'password_one_time']),
+      password: z.string().max(128).optional(),
+    }),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/protection/+server').then(
+          (route) => route.PUT,
+        ),
+        '/api/v1/links/[id]/protection',
+        { id },
+        'PUT',
+        signal,
+        { body },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'get_link_conversion_tracking',
+    'Get conversion tracking settings and the current updatedAt value for a link.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/conversion-tracking/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/links/[id]/conversion-tracking',
+        params,
+        'GET',
+        signal,
+      ),
+  );
+  register(
+    'set_link_conversion_tracking',
+    'Enable or disable conversion tracking for a link using its current updatedAt value.',
+    linkVersion.extend({ enabled: z.boolean() }),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/conversion-tracking/+server').then(
+          (route) => route.PUT,
+        ),
+        '/api/v1/links/[id]/conversion-tracking',
+        { id },
+        'PUT',
+        signal,
+        { body },
+      ),
+    { operation: 'change', ownerOnly: true },
   );
   register(
     'simulate_redirect',
@@ -368,43 +648,28 @@ export function registerMcpTools(
   register(
     'get_link_analytics',
     'Read aggregate click statistics for a link.',
-    z.strictObject({
-      id,
-      from: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .optional(),
-      to: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .optional(),
-      tz: z.string().max(100).optional(),
-      range: z.enum(['24h', '7d', '30d', '90d', '1y', 'all']).optional(),
-      granularity: z.enum(['hour', 'day', 'week', 'month']).optional(),
-      ruleId: id.optional(),
-      source: z.enum(['link', 'qr']).optional(),
-      dimension: z
-        .enum([
-          'country',
-          'region',
-          'referrer',
-          'device',
-          'os',
-          'browser',
-          'rule',
-          'source',
-          'traffic',
-          'link',
-        ])
-        .optional(),
-      filter: z.string().max(32).optional(),
-      key: z.string().max(255).optional(),
-    }),
+    z.strictObject({ id, ...analyticsFilters }),
     ({ id, ...query }, signal) =>
       rest(
         getLinkAnalytics,
         '/api/v1/links/[id]/analytics',
         { id },
+        'GET',
+        signal,
+        { query },
+      ),
+  );
+  register(
+    'get_analytics_overview',
+    'Read the instance-wide click report with optional date and breakdown filters.',
+    z.strictObject(analyticsFilters),
+    (query, signal) =>
+      rest(
+        import('../../../routes/api/v1/analytics/overview/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/analytics/overview',
+        {},
         'GET',
         signal,
         { query },
@@ -446,16 +711,198 @@ export function registerMcpTools(
     async (query) => toolResult(await listUtmTemplates(db, query)),
   );
   register(
+    'get_utm_template',
+    'Get a reusable UTM template and its current updatedAt value.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/utm/templates/[id]/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/utm/templates/[id]',
+        params,
+        'GET',
+        signal,
+      ),
+  );
+  register(
     'create_utm_template',
     'Create a reusable set of UTM values.',
-    z.strictObject({
-      name: z.string().min(1).max(80),
-      description: z.string().max(256).nullable().optional(),
-      values: utmValues,
-    }),
+    template,
     (body, signal) =>
       rest(createUtmTemplate, '/api/v1/utm/templates', {}, 'POST', signal, {
         body,
       }),
+    { operation: 'create' },
+  );
+  register(
+    'update_utm_template',
+    'Update a UTM template using its current updatedAt value.',
+    template.partial().extend(linkVersion.shape),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/utm/templates/[id]/+server').then(
+          (route) => route.PATCH,
+        ),
+        '/api/v1/utm/templates/[id]',
+        { id },
+        'PATCH',
+        signal,
+        { body },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'delete_utm_template',
+    'Delete a UTM template using its current updatedAt value.',
+    linkVersion,
+    ({ id, updatedAt }, signal) =>
+      rest(
+        import('../../../routes/api/v1/utm/templates/[id]/+server').then(
+          (route) => route.DELETE,
+        ),
+        '/api/v1/utm/templates/[id]',
+        { id },
+        'DELETE',
+        signal,
+        { query: { updatedAt } },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'preview_utm',
+    'Preview a destination URL with UTM values without saving any changes or contacting the destination.',
+    z.strictObject({ destinationUrl: destination, values: utmValues }),
+    (body, signal) =>
+      rest(
+        import('../../../routes/api/v1/utm/preview/+server').then(
+          (route) => route.POST,
+        ),
+        '/api/v1/utm/preview',
+        {},
+        'POST',
+        signal,
+        { body },
+      ),
+  );
+  register(
+    'set_link_utm',
+    'Set UTM values for a link or a saved rule using the current updatedAt value. Supply templateId to copy template values and values to override individual fields. Omit both to clear the destination UTM settings. A missing ruleId targets the default destination.',
+    linkVersion.extend({
+      ruleId: savedRuleId.optional(),
+      templateId: savedRuleId.optional(),
+      values: utmValues.optional(),
+    }),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/links/[id]/utm/+server').then(
+          (route) => route.PUT,
+        ),
+        '/api/v1/links/[id]/utm',
+        { id },
+        'PUT',
+        signal,
+        { body },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'list_conversion_goals',
+    'List conversion goals configured for the instance.',
+    z.strictObject({}),
+    (_args, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversion-goals/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/conversion-goals',
+        {},
+        'GET',
+        signal,
+      ),
+  );
+  register(
+    'get_conversion_goal',
+    'Read a conversion goal by ID.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversion-goals/[id]/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/conversion-goals/[id]',
+        params,
+        'GET',
+        signal,
+      ),
+  );
+  register(
+    'create_conversion_goal',
+    'Create a conversion goal for an existing link or the whole instance.',
+    conversionGoal,
+    (body, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversion-goals/+server').then(
+          (route) => route.POST,
+        ),
+        '/api/v1/conversion-goals',
+        {},
+        'POST',
+        signal,
+        { body },
+      ),
+    { operation: 'create' },
+  );
+  register(
+    'update_conversion_goal',
+    'Update a conversion goal name, attribution window, or active state.',
+    conversionGoal
+      .pick({ name: true, attributionWindowHours: true, isActive: true })
+      .partial()
+      .extend({ id }),
+    ({ id, ...body }, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversion-goals/[id]/+server').then(
+          (route) => route.PATCH,
+        ),
+        '/api/v1/conversion-goals/[id]',
+        { id },
+        'PATCH',
+        signal,
+        { body },
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'delete_conversion_goal',
+    'Archive a conversion goal while preserving its event history.',
+    z.strictObject({ id }),
+    (params, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversion-goals/[id]/+server').then(
+          (route) => route.DELETE,
+        ),
+        '/api/v1/conversion-goals/[id]',
+        params,
+        'DELETE',
+        signal,
+      ),
+    { operation: 'change' },
+  );
+  register(
+    'get_conversion_analytics',
+    'Read conversion summaries for a date range of up to 30 days.',
+    z.strictObject(reportDates),
+    (query, signal) =>
+      rest(
+        import('../../../routes/api/v1/conversions/analytics/+server').then(
+          (route) => route.GET,
+        ),
+        '/api/v1/conversions/analytics',
+        {},
+        'GET',
+        signal,
+        { query },
+      ),
   );
 }

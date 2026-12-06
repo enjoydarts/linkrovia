@@ -94,13 +94,13 @@ See [Cloudflare plans and costs](docs/cloudflare-plans.md) for current allowance
 
 One Cloudflare Worker serves the dashboard, handles redirects, and runs scheduled jobs. D1 stores links and settings. Analytics Engine collects clicks when enabled. Each installation uses its own hostnames and can customize its app name, logos, favicon, and primary color. [Brand guide](docs/BRAND.md)
 
-| Task                                        | Guide                                                                                         |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Install, connect hostnames, and upgrade     | [Deployment](docs/deployment.md) · [Domains](docs/domains.md) · [Upgrades](docs/upgrading.md) |
-| Explore reports and set up conversion goals | [Analytics and conversions](docs/analytics.md)                                                |
-| Administer and back up an instance          | [Operations](docs/operations.md) · [Backup and restore](docs/backup.md)                       |
-| Integrate with REST or MCP                  | [OpenAPI 3.1 contract](static/openapi.yaml) · [MCP client setup](docs/mcp.md)                 |
-| Run locally, test, and translate            | [Development](docs/development.md) · [Translation](docs/translation.md)                       |
+| Task                                        | Guide                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Install, connect hostnames, and upgrade     | [Deployment](docs/deployment.md) · [Domains](docs/domains.md) · [Upgrades](docs/upgrading.md)                 |
+| Explore reports and set up conversion goals | [Analytics and conversions](docs/analytics.md)                                                                |
+| Administer and back up an instance          | [Operations](docs/operations.md) · [Backup and restore](docs/backup.md)                                       |
+| Integrate with REST or MCP                  | [REST API guide](docs/api.md) · [OpenAPI 3.1 contract](static/openapi.yaml) · [MCP client setup](docs/mcp.md) |
+| Run locally, test, and translate            | [Development](docs/development.md) · [Translation](docs/translation.md)                                       |
 
 ## Project and contributions
 
