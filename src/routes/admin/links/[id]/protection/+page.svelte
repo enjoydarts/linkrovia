@@ -25,12 +25,14 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<section class="admin-section-stack">
+<div class="admin-section-stack protection-settings">
   {#if data.link.redirectType === 301 || data.link.redirectType === 308}
-    <p>{m.temporaryRedirect}</p>
+    <p class="notice">{m.temporaryRedirect}</p>
   {/if}
-  {#if data.link.consumedAt !== null}<p>{m.alreadyRedeemed}</p>{/if}
-  <form method="POST" class="context-panel protection-form">
+  {#if data.link.consumedAt !== null}<p class="notice">
+      {m.alreadyRedeemed}
+    </p>{/if}
+  <form method="POST" class="protection-form">
     <input type="hidden" name="csrfToken" value={data.csrfToken} />
     <input type="hidden" name="updatedAt" value={data.link.updatedAt} />
     <label class="block space-y-2">
@@ -72,7 +74,7 @@
           class="admin-control w-full"
         />
       </label>
-      <p id="password-help" class="text-sm" style="color: var(--ui-text-muted)">
+      <p id="password-help" class="text-muted">
         {m.passwordHelp}
         {m.paidNote}
       </p>
@@ -80,19 +82,29 @@
     {#if message}<p role="alert" class="text-negative">
         {message}
       </p>{/if}
-    {#if form?.saved}<p role="status">{m.saved}</p>{/if}
+    {#if form?.saved}<p role="status" class="text-positive">{m.saved}</p>{/if}
     <div class="admin-form-footer">
       <button type="submit" class="admin-button admin-button-primary">
         {link.save}
       </button>
     </div>
   </form>
-</section>
+</div>
 
 <style>
+  .protection-settings {
+    max-inline-size: 45rem;
+    font-size: 0.875rem;
+  }
   .protection-form {
     display: grid;
-    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+  }
+  .notice {
+    padding: 0.75rem;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-warning-surface);
   }
   .protection-form:not(
       :has(option:is([value='password'], [value='password_one_time']):checked)

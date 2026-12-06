@@ -38,7 +38,7 @@
       {m.continue}
     </a>
   {:else}
-    <form method="POST" class="space-y-5">
+    <form method="POST" class="space-y-4">
       <input type="hidden" name="csrfToken" value={data.csrfToken} />
       {#if data.needsPassword}
         <label class="block space-y-2">
@@ -49,7 +49,7 @@
             required
             autocomplete="current-password"
             maxlength="128"
-            class="w-full px-3 py-2"
+            class="w-full border border-control px-3 py-2"
           />
         </label>
       {/if}
@@ -63,7 +63,9 @@
       {#if message}<p class="text-negative" role="alert">
           {message}
         </p>{/if}
-      <button type="submit" class="w-full font-medium">{m.continue}</button>
+      <button type="submit" class="auth-action auth-action-primary w-full">
+        {m.continue}
+      </button>
     </form>
   {/if}
 </AuthFrame>

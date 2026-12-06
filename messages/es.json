@@ -505,6 +505,7 @@
     "domainConflict": "Este dominio ya se ha añadido."
   },
   "linkList": {
+    "actions": "Acciones",
     "copy": "Copiar URL corta",
     "copied": "URL corta copiada.",
     "copyError": "Selecciona la URL corta para copiarla manualmente.",
@@ -637,7 +638,7 @@
     "destination": "URL de destino",
     "title": "Título",
     "domain": "Dominio",
-    "slug": "Ruta corta",
+    "slug": "Slug",
     "slugHelp": "Déjala vacía para generarla automáticamente.",
     "redirect": "Tipo de redirección",
     "enabled": "Habilitado",
@@ -701,6 +702,7 @@
     "manual": "Selecciona y copia la configuración manualmente."
   },
   "navigation": {
+    "manage": "Administrar",
     "groups": {
       "workspace": "Espacio de trabajo",
       "tools": "Herramientas de enlaces",

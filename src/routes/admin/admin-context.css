@@ -1,6 +1,6 @@
 :where(.admin-content) {
-  --admin-section-gap: 1.25rem;
-  --admin-panel-padding: clamp(1rem, 2.6vw, 1.5rem);
+  --admin-section-gap: 1.1rem;
+  --admin-panel-padding: clamp(0.875rem, 2vw, 1.25rem);
 }
 
 .admin-page,
@@ -33,8 +33,8 @@
   gap: 0.75rem 1rem;
 }
 :is(.context-header, .workspace-intro) h1 {
-  font-size: clamp(1.75rem, 3.4vw, 2.35rem);
-  font-weight: 720;
+  font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+  font-weight: 680;
   letter-spacing: -0.045em;
   line-height: 1.18;
 }
@@ -70,10 +70,8 @@
   box-shadow: inset 0 -2px var(--ui-primary);
 }
 :is(.context-panel, .workspace-panel) {
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-md);
-  background: var(--ui-surface);
-  padding: var(--admin-panel-padding);
+  border-block-start: 1px solid var(--ui-border);
+  padding-block: var(--admin-panel-padding);
 }
 .context-list {
   padding: 0;
@@ -136,14 +134,14 @@
   border-radius: var(--ui-radius-sm);
   background: var(--ui-surface);
   color: var(--ui-text);
-  font-size: 0.875rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 640;
   line-height: 1.3;
   text-align: center;
   text-decoration: none;
 }
 .admin-button:hover:not(:disabled) {
-  background: var(--ui-background);
+  background: var(--ui-surface-raised);
   text-decoration: none;
 }
 .admin-button-primary {
@@ -165,4 +163,10 @@
 .admin-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+@media (min-width: 768px) {
+  .admin-button {
+    min-block-size: 36px;
+  }
 }

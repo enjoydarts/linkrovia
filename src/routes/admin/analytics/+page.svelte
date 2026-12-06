@@ -30,7 +30,7 @@
     {#if data.repair && !data.analyticsDeferred && !data.demoGuest}
       <section
         id="click-history-recovery"
-        class="workspace-panel repair"
+        class="workspace-section repair"
         aria-label={m.title}
       >
         <details>
@@ -81,7 +81,7 @@
 
 <style>
   .repair {
-    margin-bottom: 1rem;
+    margin-block: 1rem;
   }
   summary {
     cursor: pointer;

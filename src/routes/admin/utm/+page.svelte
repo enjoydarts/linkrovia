@@ -71,7 +71,7 @@
   </details>
 {/snippet}
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header space-y-2">
     <h1>{messages.title}</h1>
     <p>{messages.description}</p>
@@ -88,7 +88,7 @@
   <div class="admin-section-stack">
     <section
       aria-labelledby="utm-templates-title"
-      class="context-panel min-w-0 space-y-4"
+      class="workspace-section min-w-0 space-y-4"
     >
       <div class="space-y-3">
         <div
@@ -108,7 +108,7 @@
         {#if !data.templates.length}
           <p class="text-sm">{messages.noTemplates}</p>
         {:else}
-          <ul class="divide-y divide-line">
+          <ul class="workspace-rows">
             {#each data.templates as template (template.id)}
               <li class="py-2">
                 <a
@@ -133,11 +133,11 @@
       </div>
     </section>
 
-    <div class="admin-section-stack">
+    <div class="workspace-columns">
       <section
         id="template-editor"
         aria-labelledby="template-editor-title"
-        class="context-panel scroll-mt-24 min-w-0 space-y-4"
+        class="workspace-section scroll-mt-24 min-w-0 space-y-4"
       >
         <header class="admin-section-header">
           <h2 id="template-editor-title">
@@ -214,7 +214,7 @@
 
       <section
         aria-labelledby="utm-preview-title"
-        class="context-panel min-w-0 space-y-4"
+        class="workspace-section min-w-0 space-y-4"
       >
         <header class="admin-section-header">
           <h2 id="utm-preview-title">{messages.preview}</h2>
@@ -271,7 +271,7 @@
 
         {#if form?.preview}
           <dl
-            class="space-y-2 rounded-md border border-line bg-canvas p-3 text-sm"
+            class="workspace-notice workspace-notice-accent space-y-2 text-sm"
           >
             <dt class="font-medium">{messages.before}</dt>
             <dd><code class="break-all">{form.preview.before}</code></dd>

@@ -8,10 +8,14 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import Copy from '@lucide/svelte/icons/copy';
   import Link2 from '@lucide/svelte/icons/link-2';
+  import PenLine from '@lucide/svelte/icons/pen-line';
+  import X from '@lucide/svelte/icons/x';
   import Search from '@lucide/svelte/icons/search';
   import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import { brand } from '$lib/brand';
   import { analyticsMessages } from '$lib/components/analytics/messages';
+  import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
+  import { backupMessages } from '../backup/messages';
   import { linkExtra, linkMessages } from '$lib/i18n/links';
   import { detailNavigation, listMessages } from './messages';
   import type { PageProps } from './$types';
@@ -21,9 +25,41 @@
   let x = $derived(linkExtra(data.locale));
   let copy = $derived(listMessages[data.locale]);
   let analytics = $derived(analyticsMessages(data.locale));
-  let hasFilters = $derived(
-    Object.values(data.filters).some(Boolean) || data.sort !== 'created_desc',
+  let updated = $derived(backupMessages(data.locale).updated);
+  type Filter = keyof typeof data.filters | 'sort';
+  let applied = $derived(
+    (
+      [
+        ['q', m.searchLinks, data.filters.q],
+        [
+          'domain',
+          m.domain,
+          data.domains.find(({ id }) => id === data.filters.domain)?.hostname ??
+            data.filters.domain,
+        ],
+        ['tag', m.tag, data.filters.tag],
+        [
+          'status',
+          m.status,
+          data.filters.status === 'active'
+            ? m.active
+            : data.filters.status === 'inactive'
+              ? m.inactive
+              : data.filters.status,
+        ],
+        [
+          'sort',
+          copy.sort,
+          data.sort === 'created_asc'
+            ? copy.oldest
+            : data.sort === 'updated_desc'
+              ? copy.recentlyUpdated
+              : '',
+        ],
+      ] satisfies [Filter, string, string][]
+    ).filter(([, , value]) => value),
   );
+  let hasFilters = $derived(applied.length > 0);
   let hasAdvancedFilters = $derived(
     Boolean(data.filters.domain || data.filters.status || data.filters.tag) ||
       data.sort !== 'created_desc',
@@ -40,16 +76,33 @@
     }),
   );
 
+  let updatedDate = $derived(
+    new Intl.DateTimeFormat(data.locale, {
+      month: 'short',
+      day: 'numeric',
+      timeZone: data.timeZone,
+    }),
+  );
+
   onMount(() => {
     canCopy = typeof navigator.clipboard?.writeText === 'function';
   });
 
-  function filterHref(options: { tag?: string; page?: number }) {
+  function filterHref(options: {
+    tag?: string;
+    page?: number;
+    clear?: Filter;
+  }) {
+    const { tag, page = 1, clear } = options;
     const params = new URLSearchParams();
-    for (const [key, value] of Object.entries({ ...data.filters, ...options }))
-      if (value && !(key === 'page' && value === 1))
-        params.set(key, String(value));
-    if (data.sort !== 'created_desc') params.set('sort', data.sort);
+    const filters = { ...data.filters, tag: tag ?? data.filters.tag };
+    for (const [key, value] of Object.entries(filters)) {
+      if (value && key !== clear) params.set(key, value);
+    }
+    if (clear !== 'sort' && data.sort !== 'created_desc') {
+      params.set('sort', data.sort);
+    }
+    if (page > 1) params.set('page', String(page));
     return `?${params}`;
   }
 
@@ -74,12 +127,7 @@
 <svelte:head><title>{m.links} · {brand.name}</title></svelte:head>
 
 <section class="link-library" aria-label={m.links}>
-  <form
-    method="GET"
-    role="search"
-    class="context-panel toolbar"
-    aria-label={m.searchLinks}
-  >
+  <form method="GET" role="search" class="toolbar" aria-label={m.searchLinks}>
     <label for="link-search" class="sr-only">{m.searchLinks}</label>
     <div class="search-box">
       <Search size={18} aria-hidden="true" />
@@ -92,7 +140,7 @@
         placeholder={m.searchLinks}
       />
     </div>
-    <button type="submit" class="admin-button admin-button-primary apply">
+    <button type="submit" class="admin-button apply">
       {m.search}
     </button>
     <input
@@ -159,27 +207,37 @@
           </option>
         </select>
       </label>
-      <button
-        class="admin-button admin-button-primary apply-compact"
-        type="submit"
-      >
+      <button class="admin-button apply-compact" type="submit">
         {m.filter}
       </button>
     </div>
-    {#if hasFilters && data.links.length}<a
-        class="clear-filters"
-        href="/admin/links"
-      >
-        {copy.clear}
-      </a>{/if}
+    {#if hasFilters}
+      <ul class="applied-filters" aria-label={m.filter}>
+        {#each applied as [key, label, value] (key)}
+          <li>
+            <a
+              class="filter-chip"
+              href={filterHref({ clear: key })}
+              aria-label={`${copy.clear} · ${label} · ${value}`}
+            >
+              <span>{label} · {value}</span>
+              <X size={13} aria-hidden="true" />
+            </a>
+          </li>
+        {/each}
+        {#if applied.length > 1 && data.links.length}
+          <li><a class="clear-filters" href="/admin/links">{copy.clear}</a></li>
+        {/if}
+      </ul>
+    {/if}
   </form>
 
-  {#if copyResult}
-    <p class="copy-feedback" role="status">
+  <p class="copy-feedback" class:has-feedback={copyResult} role="status">
+    {#if copyResult}
       {copyResult.success ? copy.copied : copy.copyError}
       {#if !copyResult.success}<code>{copyResult.url}</code>{/if}
-    </p>
-  {/if}
+    {/if}
+  </p>
 
   {#if data.links.length === 0}
     <div class="context-panel empty">
@@ -195,112 +253,170 @@
       {/if}
     </div>
   {:else}
-    <div class="column-labels" aria-hidden="true">
-      <span>{m.shortUrl}</span><span>{m.destination}</span><span>
-        {m.status}
-      </span><span></span>
-    </div>
-    <ul class="context-panel context-list link-rows">
-      {#each data.links as link (link.id)}
-        {@const linkPage = `/admin/links/${encodeURIComponent(link.id)}`}
-        {@const linkLabel = link.title || link.slug}
-        <li class="link-row">
-          <div class="identity">
-            <span class="link-icon">
-              <Link2 size={17} aria-hidden="true" />
-            </span>
-            <div class="link-title">
-              <a href={linkPage}>{linkLabel}</a>
-              <a
-                class="short-url"
-                href={link.shortUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {link.shortUrl}
-                <ArrowUpRight size={13} aria-hidden="true" />
-                <span class="sr-only"> · {x.opensInNewTab}</span>
-              </a>
-            </div>
-          </div>
-          {#if link.destinationHref}
-            <a
-              class="destination"
-              href={link.destinationHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={link.destinationUrl}
-            >
-              <span class="destination-text">{link.destinationUrl}</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-              <span class="sr-only"> · {x.opensInNewTab}</span>
-            </a>
-          {:else}
-            <span class="destination">
-              <span class="destination-text">{link.destinationUrl}</span>
-            </span>
-          {/if}
-          <span class={['status', { enabled: link.isActive }]}>
-            {link.isActive ? m.active : m.inactive}
-          </span>
-          <div class="row-actions">
-            {#if canCopy}
-              <button
-                type="button"
-                title={copy.copy}
-                aria-label={`${copy.copy} · ${linkLabel}`}
-                onclick={() => copyUrl(link.id, link.shortUrl)}
-              >
-                {#if copyResult?.id === link.id && copyResult.success}<Check
-                    size={17}
-                    aria-hidden="true"
-                  />{:else}<Copy size={17} aria-hidden="true" />{/if}
-              </button>
-            {/if}
-            <a
-              href={`${linkPage}/analytics`}
-              title={analytics.linkTitle}
-              aria-label={`${analytics.linkTitle} · ${linkLabel}`}
-            >
-              <ChartNoAxesCombined size={18} aria-hidden="true" />
-            </a>
-          </div>
-          {#if link.startsAt !== null || link.expiresAt !== null || link.tags.length}
-            <div class="metadata">
-              {#if link.startsAt !== null}
-                <span>
-                  {m.startsAt}
-                  <time datetime={new Date(link.startsAt * 1000).toISOString()}>
-                    {dateTime.format(link.startsAt * 1000)}
-                  </time>
-                  ({data.timeZone})
-                </span>
-              {/if}
-              {#if link.expiresAt !== null}
-                <span>
-                  {m.expiresAt}
-                  <time
-                    datetime={new Date(link.expiresAt * 1000).toISOString()}
+    <table class="link-results" aria-label={m.links}>
+      <thead>
+        <tr>
+          <th scope="col">{m.shortUrl}</th>
+          <th scope="col">{m.slug}</th>
+          <th scope="col">{m.destination}</th>
+          <th scope="col">{m.tag}</th>
+          <th scope="col">{m.status}</th>
+          <th scope="col">{updated}</th>
+          <th scope="col"><span class="sr-only">{copy.actions}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each data.links as link (link.id)}
+          {@const linkPage = `/admin/links/${encodeURIComponent(link.id)}`}
+          {@const linkLabel = link.title || link.slug}
+          <tr class="link-row">
+            <th scope="row" class="identity">
+              <div class="record">
+                <DestinationFavicon
+                  destinationUrl={link.destinationHref ?? ''}
+                  enabled={data.faviconsAvailable}
+                />
+                <div class="link-addresses">
+                  <a
+                    class="short-url"
+                    href={link.shortUrl}
+                    title={link.shortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {dateTime.format(link.expiresAt * 1000)}
-                  </time>
-                  ({data.timeZone})
+                    <span class="address-text">
+                      {link.shortUrl.replace(/^https?:\/\//, '')}
+                    </span>
+                    <ArrowUpRight size={12} aria-hidden="true" />
+                    <span class="sr-only"> · {x.opensInNewTab}</span>
+                  </a>
+                  {#if link.title}
+                    <a class="record-title" href={linkPage} title={link.title}>
+                      {link.title}
+                    </a>
+                  {/if}
+                </div>
+              </div>
+            </th>
+            <td class="slug-cell">
+              <span class="mobile-field" aria-hidden="true">{m.slug}</span>
+              <code>{link.slug}</code>
+            </td>
+            <td class="destination-cell">
+              {#if link.destinationHref}
+                <a
+                  class="destination"
+                  href={link.destinationHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={link.destinationUrl}
+                >
+                  <span class="address-text">{link.destinationUrl}</span>
+                  <ArrowUpRight size={12} aria-hidden="true" />
+                  <span class="sr-only"> · {x.opensInNewTab}</span>
+                </a>
+              {:else}
+                <span class="destination unsafe-destination">
+                  {link.destinationUrl}
                 </span>
               {/if}
-              {#each link.tags as tag (tag)}
+            </td>
+            <td class="tags-cell" class:no-tags={link.tags.length === 0}>
+              <div class="tags">
+                {#each link.tags as tag (tag)}
+                  <a
+                    class="tag"
+                    href={filterHref({ tag })}
+                    aria-label={`${m.tag} · ${tag}`}
+                  >
+                    {tag}
+                  </a>
+                {:else}
+                  <span aria-hidden="true">—</span>
+                {/each}
+              </div>
+            </td>
+            <td class="status-cell">
+              <span class={['status', { enabled: link.isActive }]}>
+                {link.isActive ? m.active : m.inactive}
+              </span>
+              {#if link.startsAt !== null || link.expiresAt !== null}
+                <div class="schedule">
+                  {#if link.startsAt !== null}
+                    <span>
+                      {m.startsAt}
+                      <time
+                        datetime={new Date(link.startsAt * 1000).toISOString()}
+                      >
+                        {dateTime.format(link.startsAt * 1000)}
+                      </time>
+                      ({data.timeZone})
+                    </span>
+                  {/if}
+                  {#if link.expiresAt !== null}
+                    <span>
+                      {m.expiresAt}
+                      <time
+                        datetime={new Date(link.expiresAt * 1000).toISOString()}
+                      >
+                        {dateTime.format(link.expiresAt * 1000)}
+                      </time>
+                      ({data.timeZone})
+                    </span>
+                  {/if}
+                </div>
+              {/if}
+            </td>
+            <td class="updated-cell">
+              <time
+                class="updated"
+                datetime={new Date(link.updatedAt * 1000).toISOString()}
+                title={`${dateTime.format(link.updatedAt * 1000)} (${data.timeZone})`}
+              >
+                <span class="sr-only">
+                  {updated} · {dateTime.format(link.updatedAt * 1000)} ({data.timeZone})
+                </span>
+                <span aria-hidden="true">
+                  {updatedDate.format(link.updatedAt * 1000)}
+                </span>
+              </time>
+            </td>
+            <td class="actions-cell">
+              <div class="row-actions">
+                {#if canCopy}
+                  <button
+                    type="button"
+                    title={copy.copy}
+                    aria-label={`${copy.copy} · ${linkLabel}`}
+                    onclick={() => copyUrl(link.id, link.shortUrl)}
+                  >
+                    {#if copyResult?.id === link.id && copyResult.url === link.shortUrl && copyResult.success}
+                      <Check size={16} aria-hidden="true" />
+                    {:else}
+                      <Copy size={16} aria-hidden="true" />
+                    {/if}
+                  </button>
+                {/if}
                 <a
-                  class="tag"
-                  href={filterHref({ tag })}
-                  aria-label={`${m.tag} · ${tag}`}
+                  href={linkPage}
+                  title={m.edit}
+                  aria-label={`${m.edit} · ${linkLabel}`}
                 >
-                  {tag}
+                  <PenLine size={16} aria-hidden="true" />
                 </a>
-              {/each}
-            </div>
-          {/if}
-        </li>
-      {/each}
-    </ul>
+                <a
+                  href={`${linkPage}/analytics`}
+                  title={analytics.linkTitle}
+                  aria-label={`${analytics.linkTitle} · ${linkLabel}`}
+                >
+                  <ChartNoAxesCombined size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
   {/if}
   {#if data.pagination.totalPages > 1}
     <nav class="results-footer" aria-label={m.pagination}>
@@ -345,16 +461,20 @@
 
 <style>
   .link-library {
+    container: link-library / inline-size;
     min-width: 0;
-    --row-columns: minmax(0, 1.45fr) minmax(0, 1fr) 6.5rem 6rem;
   }
   .toolbar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 22rem) auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.7rem;
-    margin-bottom: 0.65rem;
-    padding: clamp(0.65rem, 1.8vw, 1rem);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .toolbar :is(input:not([type='checkbox']), select) {
+    width: 100%;
+    min-height: 2.25rem;
+    font-size: 0.8125rem;
   }
   .search-box {
     display: flex;
@@ -364,33 +484,23 @@
   }
   .search-box :global(svg) {
     position: absolute;
-    inset-inline-start: 0.7rem;
+    inset-inline-start: 0.75rem;
     pointer-events: none;
-  }
-  .toolbar input:not([type='checkbox']),
-  .toolbar select {
-    width: 100%;
-    font-size: 0.86rem;
   }
   .toolbar input[type='search'] {
     padding-inline-start: 2.4rem;
   }
-  .filters {
-    display: grid;
-    grid-template-columns:
-      minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.85fr)
-      minmax(0, 1.2fr);
-    gap: 0.67rem;
-    grid-column: 1 / -1;
-    padding-top: 0.7rem;
-    border-top: 1px solid var(--ui-border);
-  }
-  .filters label {
-    min-width: 0;
+  .apply,
+  .filter-toggle {
+    min-height: 2.25rem;
+    grid-row: 1;
   }
   .apply {
     grid-column: 2;
-    grid-row: 1;
+  }
+  .filter-toggle {
+    grid-column: 4;
+    cursor: pointer;
   }
   .filter-control {
     position: absolute;
@@ -398,191 +508,261 @@
     height: 1px;
     clip-path: inset(50%);
   }
-  .filter-toggle {
-    grid-column: 3;
-    grid-row: 1;
-    cursor: pointer;
-  }
   .filter-control:focus-visible + .filter-toggle {
     outline: 2px solid var(--ui-focus);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
   .filter-control:checked + .filter-toggle {
-    border-color: var(--ui-focus);
     background: var(--ui-accent-surface);
     color: var(--ui-link);
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    grid-column: 1 / -1;
+    padding: 0.625rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+  }
+  .filters label {
+    min-width: 0;
   }
   .filter-control:not(:checked) ~ .filters,
   .apply-compact {
     display: none;
   }
-  .clear-filters {
-    grid-column: 1 / -1;
-    justify-self: start;
-    color: var(--ui-link);
-    font-size: 0.82rem;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    white-space: nowrap;
-  }
-  .column-labels,
-  .link-row {
-    display: grid;
-    grid-template-columns: var(--row-columns);
-    gap: 0.7rem 1rem;
-    align-items: center;
-    padding: 0.75rem clamp(0.75rem, 2vw, 1.2rem);
-  }
-  .column-labels {
-    color: var(--ui-text-muted);
-    font-size: 0.78rem;
-    font-weight: 640;
-    background: transparent;
-  }
-  .link-row + .link-row {
-    border-top: 1px solid var(--ui-border);
-  }
-  .link-row:hover {
-    background: color-mix(
-      in srgb,
-      var(--ui-surface) 82%,
-      var(--ui-accent-surface)
-    );
-    border-radius: inherit;
-  }
-  .identity {
+  .applied-filters {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    min-width: 0;
-    gap: 0.7rem;
+    grid-column: 1 / -1;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .link-icon {
-    display: grid;
-    place-items: center;
-    flex: 0 0 36px;
-    min-height: 36px;
-    border-radius: 9px;
+  .applied-filters li {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .filter-chip,
+  .clear-filters {
+    display: inline-flex;
+    min-height: 2rem;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+    color: var(--ui-link);
+    font-size: 0.8125rem;
+  }
+  .filter-chip {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+  }
+  .filter-chip span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .filter-chip :global(svg) {
+    flex: none;
+  }
+  .filter-chip:hover,
+  .row-actions a:hover,
+  .row-actions button:hover {
     background: var(--ui-accent-surface);
     color: var(--ui-link);
   }
-  .link-title {
+  .clear-filters {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .link-results {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    text-align: start;
+  }
+  .link-results thead {
+    border-block: 1px solid var(--ui-border);
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+  }
+  .link-results thead th {
+    padding: 0.6rem 0.6rem;
+    text-align: start;
+    font-weight: 620;
+  }
+  .link-results thead th:nth-child(1) {
+    width: 23%;
+  }
+  .link-results thead th:nth-child(2) {
+    width: 13%;
+  }
+  .link-results thead th:nth-child(3) {
+    width: 23%;
+  }
+  .link-results thead th:nth-child(4) {
+    width: 11%;
+  }
+  .link-results thead th:nth-child(5) {
+    width: 13%;
+  }
+  .link-results thead th:last-child {
+    width: 7rem;
+  }
+  .link-row > :is(th, td) {
+    padding: 0.25rem 0.6rem;
+    border-block-end: 1px solid var(--ui-border);
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .link-row:hover,
+  .link-row:focus-within {
+    background: var(--ui-surface-raised);
+  }
+  .identity {
+    font-weight: 400;
+  }
+  .record {
+    display: flex;
+    min-height: 2.65rem;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .link-addresses {
     display: grid;
     min-width: 0;
-    gap: 0.18rem;
   }
-  .link-title a {
+  .short-url,
+  .destination,
+  .record-title {
+    display: flex;
+    width: fit-content;
     min-width: 0;
-    font-size: 0.92rem;
-    font-weight: 670;
-    overflow-wrap: anywhere;
-    text-decoration: none;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.25rem;
+    text-underline-offset: 0.2em;
   }
-  .link-title a:hover {
+  .short-url,
+  a.destination,
+  .record-title,
+  .tag {
+    min-inline-size: 1.5rem;
+    min-block-size: 1.5rem;
+  }
+  .short-url {
+    color: var(--ui-text);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+  .destination,
+  .record-title {
+    color: var(--ui-text-muted);
+    font-size: 0.79rem;
+  }
+  .record-title {
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .record-title:hover,
+  .short-url:hover,
+  a.destination:hover,
+  .tag:hover {
     color: var(--ui-link);
     text-decoration: underline;
   }
-  .link-title .short-url {
-    justify-self: start;
-    font-family: var(--ui-mono);
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: var(--ui-link);
-    overflow-wrap: anywhere;
-  }
-  .short-url :global(svg) {
-    display: inline;
-    vertical-align: -0.12em;
-  }
-  .destination {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 0.4rem;
-    color: var(--ui-text-muted);
-    font-size: 0.8rem;
-  }
+  .short-url :global(svg),
   .destination :global(svg) {
     flex: none;
   }
-  a.destination {
-    color: var(--ui-link);
-    text-underline-offset: 0.2em;
-  }
-  a.destination:hover {
-    text-decoration: underline;
-  }
-  .destination-text {
+  .address-text {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  a:focus-visible .address-text,
+  .unsafe-destination {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .slug-cell code {
+    color: var(--ui-text);
+    font-family: var(--ui-mono);
+    font-size: 0.76rem;
+    overflow-wrap: anywhere;
+  }
+  .mobile-field {
+    display: none;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.45rem;
+    color: var(--ui-text-muted);
+    font-size: 0.76rem;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+  }
+  .status,
+  .updated {
+    color: var(--ui-text-muted);
+    font-size: 0.76rem;
+  }
   .status {
     display: inline-flex;
-    justify-self: start;
     align-items: center;
-    gap: 0.42rem;
-    border-radius: 20px;
-    padding: 0.25rem 0.65rem;
-    background: var(--ui-background);
-    color: var(--ui-text-muted);
-    font-size: 0.75rem;
-    font-weight: 600;
+    gap: 0.375rem;
   }
   .status::before {
     content: '';
-    width: 6px;
-    height: 6px;
+    flex: none;
+    width: 0.375rem;
+    height: 0.375rem;
     border-radius: 50%;
     background: currentColor;
   }
-  .status.enabled {
-    color: var(--ui-positive);
-    background: var(--ui-accent-surface);
+  .status.enabled::before {
+    background: var(--ui-positive);
+  }
+  .schedule {
+    display: grid;
+    gap: 0.1rem;
+    color: var(--ui-text-muted);
+    font-size: 0.72rem;
+  }
+  .updated {
+    font-variant-numeric: tabular-nums;
   }
   .row-actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 0.25rem;
   }
   .row-actions a,
   .row-actions button {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 2rem;
+    height: 2rem;
     border-radius: var(--ui-radius-sm);
     color: var(--ui-text-muted);
   }
-  .row-actions a:hover,
-  .row-actions button:hover {
+  .copy-feedback.has-feedback {
+    padding: 0.45rem 0.65rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
     color: var(--ui-link);
-    background: var(--ui-accent-surface);
-  }
-  .metadata {
-    grid-column: 1 / -1;
-    padding-inline-start: 2.95rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.35rem 0.65rem;
-    color: var(--ui-text-muted);
-    font-size: 0.76rem;
-  }
-  .tag {
-    padding: 0.2rem 0.5rem;
-    border-radius: 6px;
-    background: var(--ui-background);
-    color: var(--ui-link);
-    overflow-wrap: anywhere;
-  }
-  .tag:hover {
-    text-decoration: underline;
-  }
-  .copy-feedback {
-    padding: 0.65rem 1.2rem;
-    color: var(--ui-link);
-    font-size: 0.84rem;
+    font-size: 0.875rem;
   }
   .copy-feedback code {
     overflow-wrap: anywhere;
@@ -590,13 +770,15 @@
   .empty {
     display: grid;
     justify-items: center;
-    gap: 0.55rem;
-    padding: 2.75rem 1rem;
+    gap: 0.5rem;
+    padding: 2.25rem 1rem;
     color: var(--ui-text-muted);
+    text-align: center;
   }
   .empty :global(svg) {
     color: var(--ui-link);
   }
+
   .results-footer {
     display: flex;
     justify-content: center;
@@ -643,7 +825,7 @@
     color: var(--ui-text-muted);
   }
 
-  @media (max-width: 600px) {
+  @container link-library (max-width: 36rem) {
     .results-footer {
       display: grid;
       grid-template-columns: 2.5rem minmax(0, max-content) 2.5rem;
@@ -676,37 +858,88 @@
     }
   }
 
-  @media (max-width: 900px) {
-    .column-labels {
-      display: none;
+  @container link-library (max-width: 57rem) {
+    .link-results,
+    .link-results tbody {
+      display: block;
+    }
+    .link-results thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
     .link-row {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.55rem;
+      column-gap: 0.65rem;
+      padding-block: 0.45rem;
+      border-block-start: 1px solid var(--ui-border);
     }
-    .identity {
+    .link-row:last-child {
+      border-block-end: 1px solid var(--ui-border);
+    }
+    .link-row > :is(th, td) {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+    .identity,
+    .destination-cell {
+      grid-column: 1 / -1;
+    }
+    .slug-cell,
+    .tags-cell {
       grid-column: 1;
-      grid-row: 1;
     }
-    .status {
+    .updated-cell {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .slug-cell {
+      margin-block-start: 0.15rem;
+    }
+    .mobile-field {
+      display: inline;
+      margin-inline-end: 0.3rem;
+      color: var(--ui-text-muted);
+      font-size: 0.74rem;
+    }
+    .status-cell {
       grid-column: 2;
-      grid-row: 1;
-      justify-self: end;
-    }
-    .destination {
-      grid-column: 1;
       grid-row: 2;
+      max-width: 10rem;
+      text-align: end;
     }
-    .row-actions {
+    .tags-cell.no-tags {
+      display: none;
+    }
+    .actions-cell {
       grid-column: 2;
-      grid-row: 2;
+      grid-row: 4;
+      align-self: center;
     }
-    .metadata {
-      padding-inline-start: 0;
+    .row-actions a,
+    .row-actions button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
     }
-    .link-icon {
-      flex-basis: 30px;
-      min-height: 30px;
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .filter-toggle {
+      grid-column: 3;
+    }
+    .apply,
+    .filter-toggle,
+    .toolbar :is(input:not([type='checkbox']), select),
+    .filter-chip,
+    .clear-filters {
+      min-height: 2.75rem;
     }
     .filters {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -715,18 +948,20 @@
       display: block;
     }
   }
-  @media (max-width: 440px) {
-    .filter-toggle {
-      inline-size: 44px;
-      padding-inline: 0;
-    }
+  @container link-library (max-width: 27rem) {
     .filter-toggle span {
       position: absolute;
       width: 1px;
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
-      white-space: nowrap;
+    }
+    .filter-toggle {
+      min-width: 2.75rem;
+      padding-inline: 0.55rem;
+    }
+    .link-row .status-cell {
+      max-width: 8rem;
     }
   }
 </style>

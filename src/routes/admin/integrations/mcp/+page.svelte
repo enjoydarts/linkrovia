@@ -30,17 +30,17 @@
 
 <svelte:head><title>MCP · {brand.name}</title></svelte:head>
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header space-y-2">
     <h1>MCP</h1>
     <p>{copy.client}</p>
   </header>
 
-  <div class="admin-section-stack">
+  <div class="workspace-columns">
     <div class="admin-section-stack">
-      <section class="context-panel min-w-0 space-y-4">
+      <section class="workspace-section min-w-0 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-semibold">
+          <h2>
             {data.enabled ? copy.enabled : copy.disabled}
           </h2>
           <form method="POST">
@@ -57,7 +57,7 @@
             </button>
           </form>
         </div>
-        <label class="grid gap-2">
+        <label class="workspace-fields grid gap-2">
           <span class="font-medium">{copy.endpoint}</span>
           <input
             readonly
@@ -72,11 +72,11 @@
         </a>
       </section>
 
-      <details class="context-panel">
-        <summary class="cursor-pointer px-4 py-3 font-medium">
+      <details class="workspace-section">
+        <summary class="cursor-pointer py-2.5 font-medium">
           {copy.tools}
         </summary>
-        <ul class="grid gap-2 px-4 pb-4 text-sm">
+        <ul class="grid gap-2 pb-3 text-sm">
           {#each data.tools as [name, scope] (name)}
             <li class="flex flex-wrap items-baseline gap-x-3">
               <code>{name}</code>
@@ -87,22 +87,20 @@
       </details>
     </div>
     <section
-      class="context-panel min-w-0 space-y-4"
+      class="workspace-section min-w-0 space-y-4"
       aria-labelledby="mcp-clients"
     >
       <div class="space-y-2">
-        <h2 id="mcp-clients" class="text-xl font-semibold">{copy.clients}</h2>
+        <h2 id="mcp-clients">{copy.clients}</h2>
         <p>{copy.secret}</p>
       </div>
-      <div
-        class="divide-y divide-line rounded-xl border border-line bg-surface"
-      >
+      <div class="workspace-rows">
         {#each clients as client (client.id)}
           <details>
-            <summary class="cursor-pointer px-4 py-3 font-medium">
+            <summary class="cursor-pointer py-2.5 font-medium">
               {client.name}
             </summary>
-            <div class="min-w-0 space-y-3 px-4 pb-4">
+            <div class="min-w-0 space-y-3 pb-3">
               {#if client.file}
                 <p>
                   <code class="break-all text-sm">{client.file}</code>

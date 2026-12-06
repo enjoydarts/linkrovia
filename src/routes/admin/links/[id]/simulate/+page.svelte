@@ -16,21 +16,21 @@
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
 
-<div class="admin-section-stack">
+<div class="simulation-workspace">
   <form
     method="POST"
     aria-describedby="simulation-help"
-    class="context-panel space-y-5"
+    class="simulation-form"
   >
     <p id="simulation-help" class="text-sm text-muted">{m.help}</p>
     <input type="hidden" name="csrfToken" value={data.csrfToken} />
     {#if form?.invalidFields?.length}
       <p role="alert" class="text-sm text-negative">{m.invalid}</p>
     {/if}
-    <div class="grid gap-4 sm:grid-cols-3">
+    <div class="visitor-fields">
       {#each fields as { name, placeholder } (name)}
         {@const invalid = form?.invalidFields?.includes(name)}
-        <div class={['space-y-2', { 'sm:col-span-3': name === 'userAgent' }]}>
+        <div class={['space-y-1.5', { 'user-agent': name === 'userAgent' }]}>
           <label for="simulate-{name}" class="block text-sm font-medium">
             {m[name]}
           </label>
@@ -61,12 +61,12 @@
     </div>
   </form>
 
-  <section aria-labelledby="simulation-result" class="context-panel space-y-4">
-    <header class="admin-section-header">
-      <h2 id="simulation-result">{m.result}</h2>
-    </header>
-    {#if result}
-      <dl class="space-y-3 text-sm">
+  {#if result}
+    <section aria-labelledby="simulation-result" class="result">
+      <header class="admin-section-header">
+        <h2 id="simulation-result">{m.result}</h2>
+      </header>
+      <dl>
         <div>
           <dt class="font-medium">{m.redirectStatus}</dt>
           <dd>{form?.redirectStatus ?? m.noRedirect}</dd>
@@ -74,7 +74,7 @@
         {#if result.destinationUrl}
           <div>
             <dt class="font-medium">{m.destination}</dt>
-            <dd class="break-all"><code>{result.destinationUrl}</code></dd>
+            <dd><code>{result.destinationUrl}</code></dd>
           </div>
         {/if}
         <div>
@@ -88,12 +88,65 @@
         {#if result.matchedRuleId}
           <div>
             <dt class="font-medium">{m.matchedRule}</dt>
-            <dd class="break-all"><code>{result.matchedRuleId}</code></dd>
+            <dd><code>{result.matchedRuleId}</code></dd>
           </div>
         {/if}
       </dl>
-    {:else}
-      <p class="text-sm text-muted">{m.help}</p>
-    {/if}
-  </section>
+    </section>
+  {/if}
 </div>
+
+<style>
+  .simulation-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem 2rem;
+    font-size: 0.875rem;
+  }
+  .simulation-form {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: 45rem;
+  }
+  .visitor-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.875rem;
+  }
+  .user-agent {
+    grid-column: 1 / -1;
+  }
+  .result {
+    min-inline-size: 0;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid var(--ui-border);
+  }
+  .result dl {
+    margin-block-start: 0.5rem;
+  }
+  .result dl div {
+    padding-block: 0.625rem;
+    border-block-end: 1px solid var(--ui-border);
+  }
+  .result dd {
+    margin-block-start: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 960px) {
+    .simulation-workspace {
+      grid-template-columns: minmax(0, 3fr) minmax(15rem, 2fr);
+    }
+    .result {
+      padding-block-start: 0;
+      padding-inline-start: 2rem;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--ui-border);
+    }
+  }
+  @media (max-width: 540px) {
+    .visitor-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

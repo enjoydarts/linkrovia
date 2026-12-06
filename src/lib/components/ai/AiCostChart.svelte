@@ -59,6 +59,8 @@
       if (cancelled) return;
       chart?.destroy();
       const probe = document.createElement('span');
+      // Sample the token immediately, including when reduced motion sets a transition duration.
+      probe.style.transitionProperty = 'none';
       document.body.appendChild(probe);
       const color = (name: string) => {
         probe.style.color = `var(${name})`;
@@ -132,7 +134,7 @@
   });
 </script>
 
-<section class="context-panel cost-panel" aria-labelledby="ai-cost-title">
+<section class="workspace-section cost-panel" aria-labelledby="ai-cost-title">
   <div class="cost-heading">
     <div>
       <h2 id="ai-cost-title">{m.costTitle}</h2>
@@ -212,15 +214,12 @@
 <style>
   .cost-panel {
     display: grid;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
   h2,
   p {
     margin: 0;
-  }
-  h2 {
-    font-size: 1.15rem;
   }
   .cost-heading p,
   .note {
@@ -229,23 +228,23 @@
   .metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 0.75rem 1rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--ui-border);
   }
   .metrics div {
     display: grid;
-    gap: 0.35rem;
-    padding: 0.85rem;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-sm);
-    background: var(--ui-background);
+    align-content: start;
+    gap: 0.2rem;
   }
   .metrics span {
     color: var(--ui-text-muted);
     font-size: 0.8rem;
   }
   .metrics strong {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
   .legend {
     display: flex;
@@ -272,12 +271,13 @@
     height: 14rem;
     min-width: 0;
   }
+  canvas {
+    display: block;
+    max-inline-size: 100%;
+  }
   .empty {
-    padding: 1.5rem;
-    text-align: center;
+    padding-block: 0.375rem;
     color: var(--ui-text-muted);
-    background: var(--ui-background);
-    border-radius: var(--ui-radius-sm);
   }
   summary {
     cursor: pointer;

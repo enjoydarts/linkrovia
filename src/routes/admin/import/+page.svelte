@@ -218,15 +218,15 @@
   <title>{messages.title} · {brand.name}</title>
 </svelte:head>
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header space-y-2">
     <h1>{messages.title}</h1>
     <p>{messages.description}</p>
   </header>
 
   <div class="admin-section-stack">
-    <section class="context-panel min-w-0 space-y-5">
-      <form class="space-y-5" onsubmit={previewFile}>
+    <section class="workspace-section min-w-0 space-y-4">
+      <form class="workspace-fields space-y-4" onsubmit={previewFile}>
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="space-y-2">
             <label for="csv-file" class="block text-sm font-semibold">
@@ -292,7 +292,7 @@
         <p role="status" class="text-sm font-medium">{messages.working}</p>
       {/if}
     </section>
-    <details class="context-panel space-y-3 text-sm">
+    <details class="workspace-section space-y-3 text-sm">
       <summary class="cursor-pointer font-semibold text-link">
         {messages.format}
       </summary>
@@ -308,7 +308,7 @@
   </div>
 
   {#if preview}
-    <section class="context-panel space-y-4" aria-labelledby="csv-results">
+    <section class="workspace-section space-y-4" aria-labelledby="csv-results">
       <div
         class="admin-section-header flex flex-wrap items-center justify-between gap-3"
       >
@@ -336,20 +336,20 @@
       {#if started && remaining.length && !busy}
         <p class="text-sm text-muted">{messages.retryInfo}</p>
       {/if}
-      <div class="overflow-x-auto rounded-xl border border-line bg-surface">
+      <div class="overflow-x-auto border-y border-line">
         <table class="w-full border-collapse text-left text-sm">
-          <thead class="border-b border-line bg-canvas">
+          <thead class="border-b border-line text-muted">
             <tr>
               {#each [messages.row, messages.slug, messages.destination, messages.status, messages.detail] as heading (heading)}
-                <th scope="col" class="px-4 py-3 font-semibold">{heading}</th>
+                <th scope="col" class="px-3 py-2 font-semibold">{heading}</th>
               {/each}
             </tr>
           </thead>
           <tbody aria-live="polite" aria-busy={busy}>
             {#each rows as row (row.row)}
               <tr class="border-b border-line align-top last:border-b-0">
-                <th scope="row" class="px-4 py-3 font-normal">{row.row}</th>
-                <td class="px-4 py-3 font-mono wrap-anywhere">
+                <th scope="row" class="px-3 py-2 font-normal">{row.row}</th>
+                <td class="px-3 py-2 font-mono wrap-anywhere">
                   {#if row.id}
                     <a
                       class="underline"
@@ -366,11 +366,11 @@
                     </span>
                   {/if}
                 </td>
-                <td class="min-w-40 max-w-72 px-4 py-3 wrap-anywhere">
+                <td class="min-w-40 max-w-72 px-3 py-2 wrap-anywhere">
                   {row.record?.[destinationColumn] ?? '—'}
                 </td>
-                <td class="px-4 py-3 font-semibold">{rowStatus(row)}</td>
-                <td class="min-w-32 px-4 py-3">
+                <td class="px-3 py-2 font-semibold">{rowStatus(row)}</td>
+                <td class="min-w-32 px-3 py-2">
                   {#if row.code}<span>{label(row.code)}</span>{/if}
                   {#if row.fields}
                     <span class="block font-mono text-xs wrap-anywhere">

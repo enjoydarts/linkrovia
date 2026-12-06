@@ -41,13 +41,13 @@
 >
   {#if data.transferAvailable}
     <a
-      class="inline-block rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover"
+      class="auth-action auth-action-primary"
       href="/login/transfer/start"
       data-sveltekit-reload
     >
       {messages['login.transferContinue']}
     </a>
-  {:else}<div class="space-y-8">
+  {:else}<div class="space-y-5">
       {#if data.passkeyAvailable}<PasskeyForm
           mode="login"
           locale={data.locale}
@@ -56,13 +56,13 @@
       {#if data.passwordAvailable}
         <details
           open={!data.passkeyAvailable || Boolean(errorMessage)}
-          class="space-y-5"
+          class="space-y-4"
           class:sole-method={!data.passkeyAvailable}
         >
           <summary class="cursor-pointer font-medium">
             {messages['passkey.password']}
           </summary>
-          <form method="POST" class="space-y-5">
+          <form method="POST" class="space-y-4">
             <div class="space-y-2">
               <label for="email" class="block font-medium">
                 {messages['auth.email']}
@@ -96,7 +96,7 @@
                 {errorMessage}
               </p>{/if}
             <button
-              class="rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover"
+              class="auth-action auth-action-primary w-full"
               type="submit"
             >
               {messages['login.submit']}

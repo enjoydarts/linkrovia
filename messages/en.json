@@ -505,6 +505,7 @@
     "domainConflict": "This domain has already been added."
   },
   "linkList": {
+    "actions": "Actions",
     "copy": "Copy short URL",
     "copied": "Short URL copied.",
     "copyError": "Select the short URL to copy it manually.",
@@ -637,7 +638,7 @@
     "destination": "Destination URL",
     "title": "Title",
     "domain": "Domain",
-    "slug": "Short path",
+    "slug": "Slug",
     "slugHelp": "Leave blank to generate automatically.",
     "redirect": "Redirect type",
     "enabled": "Enabled",
@@ -701,6 +702,7 @@
     "manual": "Select and copy the configuration manually."
   },
   "navigation": {
+    "manage": "Manage",
     "groups": {
       "workspace": "Workspace",
       "tools": "Link tools",

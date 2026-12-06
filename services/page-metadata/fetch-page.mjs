@@ -1,13 +1,14 @@
 import { lookup as lookupDns } from 'node:dns/promises';
 import { request as requestHttps } from 'node:https';
 import { BlockList, isIP } from 'node:net';
+import { maxFaviconBytes, normalizeFavicon } from './favicon-raster.mjs';
 
 const deadlineMs = 5_000;
 const maxBodyBytes = 64 * 1024;
 const maxRedirects = 3;
 const redirectStatuses = new Set([301, 302, 303, 307, 308]);
 const privateDnsSuffix =
-  /\.(?:arpa|example|internal|invalid|local|localdomain|localhost|onion|test)$/;
+  /\.(?:arpa|corp|example|home|internal|invalid|lan|linklocal|local|localdomain|localhost|onion|test)$/;
 const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 // Block special-use and multicast IPv4. For IPv6, allow only ordinary global
@@ -80,7 +81,15 @@ function publicHostname(target) {
 /**
  * @typedef {(hostname: string, options: import('node:dns').LookupAllOptions) => Promise<import('node:dns').LookupAddress[]>} Lookup
  * @typedef {(options: import('node:https').RequestOptions, onResponse: (response: import('node:http').IncomingMessage) => void) => import('node:http').ClientRequest} Request
+ * @typedef {{ lookup?: Lookup, request?: Request }} Transport
  */
+/**
+ * @template T
+ * @typedef {{ kind: 'ok', value: T } | { kind: 'miss', url?: string } | { kind: 'unavailable' }} Result
+ */
+
+const miss = /** @type {const} */ ({ kind: 'miss' });
+const unavailable = /** @type {const} */ ({ kind: 'unavailable' });
 
 /**
  * @param {Request} request
@@ -88,9 +97,10 @@ function publicHostname(target) {
  * @param {string} hostname
  * @param {import('node:dns').LookupAddress} record
  * @param {AbortSignal} signal
+ * @param {string} accept
  * @returns {Promise<import('node:http').IncomingMessage>}
  */
-function openPage(request, target, hostname, record, signal) {
+function openPage(request, target, hostname, record, signal, accept) {
   return new Promise((resolve, reject) => {
     const client = request(
       {
@@ -104,7 +114,7 @@ function openPage(request, target, hostname, record, signal) {
         family: record.family,
         signal,
         headers: {
-          accept: 'text/html',
+          accept,
           'accept-encoding': 'identity',
           'user-agent': 'Linkrovia',
         },
@@ -134,31 +144,41 @@ async function readHtml(response) {
 }
 
 /**
- * Fetch a bounded HTML prefix through a directly connected, certificate-checked
- * HTTPS request. The lookup and request overrides are for isolated tests.
+ * @template T
  * @param {string} url
- * @param {{ lookup?: Lookup, request?: Request }} [options]
- * @returns {Promise<string | null>}
+ * @param {Transport} options
+ * @param {string} accept
+ * @param {(response: import('node:http').IncomingMessage, target: URL, mimeType: string) => Promise<T | null>} readResponse
+ * @returns {Promise<Result<T>>}
  */
-export async function fetchPageHead(
+async function fetchPinned(
   url,
-  { lookup = lookupDns, request = requestHttps } = {},
+  { lookup = lookupDns, request = requestHttps },
+  accept,
+  readResponse,
 ) {
+  /** @type {URL} */
+  let target;
+  try {
+    target = new URL(url);
+  } catch {
+    return miss;
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), deadlineMs);
-  /** @type {Promise<null>} */
+  /** @type {Promise<typeof unavailable>} */
   const deadline = new Promise((resolve) => {
-    controller.signal.addEventListener('abort', () => resolve(null), {
+    controller.signal.addEventListener('abort', () => resolve(unavailable), {
       once: true,
     });
   });
 
   try {
+    /** @returns {Promise<Result<T>>} */
     const fetch = async () => {
-      let target = new URL(url);
       for (let hop = 0; hop <= maxRedirects; hop++) {
         const hostname = publicHostname(target);
-        if (!hostname) return null;
+        if (!hostname) return miss;
 
         // An absolute DNS query avoids resolving a target through a local search suffix.
         const addresses = await lookup(hostname + '.', { all: true });
@@ -167,7 +187,7 @@ export async function fetchPageHead(
           !addresses.length ||
           addresses.some((record) => !isPublicAddress(record))
         )
-          return null;
+          return miss;
 
         const response = await openPage(
           request,
@@ -175,12 +195,17 @@ export async function fetchPageHead(
           hostname,
           addresses[0],
           controller.signal,
+          accept,
         );
         try {
           const status = response.statusCode ?? 0;
           if (redirectStatuses.has(status)) {
-            if (hop === maxRedirects || !response.headers.location) return null;
-            target = new URL(response.headers.location, target);
+            if (hop === maxRedirects || !response.headers.location) return miss;
+            try {
+              target = new URL(response.headers.location, target);
+            } catch {
+              return miss;
+            }
             continue;
           }
 
@@ -191,22 +216,75 @@ export async function fetchPageHead(
           const encoding = response.headers['content-encoding']
             ?.trim()
             .toLowerCase();
-          if (status < 200 || status >= 300 || mimeType !== 'text/html')
-            return null;
-          if (encoding && encoding !== 'identity') return null;
+          if (status === 429 || status >= 500) return unavailable;
+          const confirmedMiss = {
+            kind: /** @type {const} */ ('miss'),
+            url: target.href,
+          };
+          if (
+            status < 200 ||
+            status >= 300 ||
+            !mimeType ||
+            (encoding && encoding !== 'identity')
+          )
+            return confirmedMiss;
 
-          return await readHtml(response);
+          const value = await readResponse(response, target, mimeType);
+          return value === null ? confirmedMiss : { kind: 'ok', value };
         } finally {
           response.destroy();
         }
       }
-      return null;
+      return miss;
     };
 
     return await Promise.race([fetch(), deadline]);
   } catch {
-    return null;
+    return unavailable;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** @param {string} url @param {Transport} [options] */
+export function fetchFaviconHead(url, options = {}) {
+  return fetchPinned(
+    url,
+    options,
+    'text/html',
+    async (response, target, mimeType) =>
+      mimeType === 'text/html'
+        ? { html: await readHtml(response), url: target.href }
+        : null,
+  );
+}
+
+/** Fetch a bounded HTML prefix without changing the companion's metadata contract.
+ * @param {string} url @param {Transport} [options]
+ */
+export async function fetchPageHead(url, options = {}) {
+  const result = await fetchFaviconHead(url, options);
+  return result.kind === 'ok' ? result.value.html : null;
+}
+
+/** @param {string} url @param {Transport} [options] */
+export async function fetchFaviconRaster(url, options = {}) {
+  const result = await fetchPinned(
+    url,
+    options,
+    'image/png,image/webp,image/gif,image/jpeg,image/x-icon,image/vnd.microsoft.icon',
+    async (response, _target, mimeType) => {
+      if (response.statusCode !== 200) return null;
+      /** @type {Buffer[]} */
+      const chunks = [];
+      let bytes = 0;
+      for await (const chunk of response) {
+        bytes += chunk.length;
+        if (bytes > maxFaviconBytes) return null;
+        chunks.push(chunk);
+      }
+      return normalizeFavicon(Buffer.concat(chunks, bytes), mimeType);
+    },
+  );
+  return result.kind === 'miss' ? miss : result;
 }

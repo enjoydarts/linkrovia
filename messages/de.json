@@ -505,6 +505,7 @@
     "domainConflict": "Diese Domain wurde bereits hinzugefügt."
   },
   "linkList": {
+    "actions": "Aktionen",
     "copy": "Kurz-URL kopieren",
     "copied": "Kurz-URL kopiert.",
     "copyError": "Wähle die Kurz-URL aus, um sie manuell zu kopieren.",
@@ -637,7 +638,7 @@
     "destination": "Ziel-URL",
     "title": "Titel",
     "domain": "Domain",
-    "slug": "Kurzpfad",
+    "slug": "Slug",
     "slugHelp": "Leer lassen, um automatisch einen zu erstellen.",
     "redirect": "Weiterleitungstyp",
     "enabled": "Aktiviert",
@@ -701,6 +702,7 @@
     "manual": "Markiere und kopiere die Konfiguration manuell."
   },
   "navigation": {
+    "manage": "Verwalten",
     "groups": {
       "workspace": "Arbeitsbereich",
       "tools": "Link-Werkzeuge",

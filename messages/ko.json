@@ -505,6 +505,7 @@
     "domainConflict": "이미 추가된 도메인입니다."
   },
   "linkList": {
+    "actions": "작업",
     "copy": "짧은 URL 복사",
     "copied": "짧은 URL을 복사했습니다.",
     "copyError": "짧은 URL을 선택해 직접 복사하세요.",
@@ -637,7 +638,7 @@
     "destination": "목적지 URL",
     "title": "제목",
     "domain": "도메인",
-    "slug": "짧은 경로",
+    "slug": "슬러그",
     "slugHelp": "비워 두면 자동으로 생성됩니다.",
     "redirect": "리디렉션 유형",
     "enabled": "사용",
@@ -701,6 +702,7 @@
     "manual": "설정을 선택하여 직접 복사하세요."
   },
   "navigation": {
+    "manage": "관리",
     "groups": {
       "workspace": "작업 공간",
       "tools": "링크 도구",

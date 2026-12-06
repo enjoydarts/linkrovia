@@ -19,10 +19,10 @@
   <title>{messages.title} · {brand.name}</title>
 </svelte:head>
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="text-3xl font-semibold tracking-tight">{messages.title}</h1>
+      <h1>{messages.title}</h1>
       <p>{messages.intro}</p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
@@ -38,7 +38,10 @@
   </header>
 
   {#if form?.newToken}
-    <div class="context-panel space-y-2" role="status">
+    <div
+      class="workspace-notice workspace-notice-accent space-y-2"
+      role="status"
+    >
       <p id="new-api-key" class="font-medium">{messages.created}</p>
       <input
         aria-labelledby="new-api-key"
@@ -55,14 +58,17 @@
   {/if}
 
   <div class="admin-section-stack">
-    <section class="context-panel space-y-4" aria-labelledby="your-api-keys">
-      <h2 id="your-api-keys" class="text-xl font-semibold">
+    <section
+      class="workspace-section space-y-4"
+      aria-labelledby="your-api-keys"
+    >
+      <h2 id="your-api-keys">
         {messages.existing}
       </h2>
       {#if data.keys.length === 0}
         <p>{messages.empty}</p>
       {:else}
-        <ul class="divide-y divide-line border-y border-line">
+        <ul class="workspace-rows">
           {#each data.keys as key (key.id)}
             <li class="flex flex-wrap items-start justify-between gap-3 py-4">
               <div class="min-w-0 space-y-1">
@@ -122,9 +128,9 @@
       method="POST"
       action="?/create"
       use:enhance
-      class="context-panel scroll-mt-24 space-y-4"
+      class="workspace-section workspace-fields scroll-mt-24 space-y-4"
     >
-      <h2 id="create-api-key-heading" class="text-xl font-semibold">
+      <h2 id="create-api-key-heading">
         {messages.create}
       </h2>
       <input type="hidden" name="csrfToken" value={data.csrfToken} />

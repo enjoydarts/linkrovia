@@ -2,10 +2,16 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
-## Unreleased
+## v1.3.0 - 2026-12-06
 
 - Use **Your links. Your rules.** as the official Linkrovia tagline.
-- Add a read-only local demo with fictional data, sample analytics, and working rule simulation.
+- Rebuild the admin workspace around top navigation, with a responsive menu for management tools and a flat layout across forms, reports, settings, and sign-in.
+- Show slugs in their own column alongside short URLs, destinations, tags, status, and update dates. Keep slugs visible on mobile and make active filters easy to remove individually.
+- Show destination favicons when the optional page metadata companion is connected, with a fallback icon when an image is unavailable.
+- Add a hosted demo and an isolated read-only local demo with fictional data, sample analytics, and rule simulation.
+- Refresh the README screenshot tour. Add GitHub Discussions and private vulnerability reporting guidance.
+
+This release adds no D1 migrations. Existing installations can keep their Worker, database, and domain configuration. [Upgrade guide](docs/upgrading.md)
 
 ## v1.2.0 - 2026-11-26
 

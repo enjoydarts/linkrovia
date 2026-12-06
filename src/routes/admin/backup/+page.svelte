@@ -198,7 +198,7 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header space-y-2">
     <h1>{m.title}</h1>
     <p>{m.intro}</p>
@@ -206,9 +206,12 @@
   {#if busy}<p role="status">{m.working}</p>{/if}
   {#if issue}<p role="alert">{issue}</p>{/if}
   {#if completed}<p role="status">{m.completed}</p>{/if}
-  <div class="admin-section-stack">
-    <section class="context-panel space-y-4" aria-labelledby="export-heading">
-      <h2 id="export-heading" class="text-xl font-semibold">{m.export}</h2>
+  <div class="workspace-columns">
+    <section
+      class="workspace-section space-y-4"
+      aria-labelledby="export-heading"
+    >
+      <h2 id="export-heading">{m.export}</h2>
       <p>{m.exportHelp}</p>
       <button
         class="admin-button admin-button-primary"
@@ -219,11 +222,14 @@
         {m.download}
       </button>
     </section>
-    <section class="context-panel space-y-5" aria-labelledby="restore-heading">
-      <h2 id="restore-heading" class="text-xl font-semibold">{m.restore}</h2>
+    <section
+      class="workspace-section space-y-4"
+      aria-labelledby="restore-heading"
+    >
+      <h2 id="restore-heading">{m.restore}</h2>
       <p>{m.restoreHelp}</p>
       <p id="backup-limits" class="text-sm text-muted">{m.limits}</p>
-      <div>
+      <div class="workspace-fields">
         <label for="backup-file" class="block font-semibold">
           {m.file}
         </label><input
@@ -303,7 +309,7 @@
       {#if mode === 'replace' || conflict === 'overwrite'}<p>
           {m.domainPolicy}
         </p>{/if}
-      <p class="rounded-md border border-line bg-canvas p-3 text-sm">
+      <p class="workspace-notice text-sm">
         {m.warnings}
       </p>
       <details class="space-y-3">

@@ -19,7 +19,7 @@
 
 <svelte:head><title>{m.settings} · {brand.name}</title></svelte:head>
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{m.settings}</h1>
     <p class="text-muted">{m.settingsIntro}</p>
@@ -36,7 +36,7 @@
 
   {#if data.assistance.statusAvailable && !data.demoGuest}
     <section
-      class="context-panel admin-section-stack"
+      class="workspace-section admin-section-stack"
       aria-label={m.modelTitle}
     >
       <h2>{m.modelTitle}</h2>
@@ -50,7 +50,10 @@
       <p class="text-muted">{m.neuronsHelp}</p>
     </section>
   {/if}
-  <section class="context-panel admin-section-stack" aria-label={m.settings}>
+  <section
+    class="workspace-section admin-section-stack"
+    aria-label={m.settings}
+  >
     {#if !data.assistance.statusAvailable}
       <p role="status">{m.statusUnavailable}</p>
     {:else}
@@ -157,7 +160,7 @@
     {/if}
   </section>
   <section
-    class="context-panel admin-section-stack"
+    class="workspace-section admin-section-stack"
     aria-label={m.pageMetadata.title}
   >
     <h2>{m.pageMetadata.title}</h2>

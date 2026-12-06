@@ -10,7 +10,10 @@
   let m = $derived(analyticsActivationMessages[locale]);
 </script>
 
-<aside class="context-panel space-y-3" aria-label={m.heading}>
+<aside
+  class="workspace-notice workspace-notice-accent space-y-3"
+  aria-label={m.heading}
+>
   <div class="admin-section-header">
     <h2>{m.heading}</h2>
     <p>{canConfigure ? m.steps : m.askOwner}</p>

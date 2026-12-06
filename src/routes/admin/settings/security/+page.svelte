@@ -18,7 +18,7 @@
   <title>{messages.title} · {brand.name}</title>
 </svelte:head>
 
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{messages.title}</h1>
     <p>{messages.intro}</p>
@@ -26,7 +26,7 @@
   </header>
 
   <div class="admin-section-stack">
-    <dl class="context-panel space-y-4 text-sm">
+    <dl class="workspace-section space-y-4 text-sm">
       <div class="min-w-0 space-y-1">
         <dt class="font-medium">{messages.status}</dt>
         <dd>
@@ -54,7 +54,7 @@
     {/if}
 
     {#if !data.demoGuest && form?.reviewSiteKey}
-      <form method="POST" action="?/enable" class="context-panel space-y-3">
+      <form method="POST" action="?/enable" class="workspace-section space-y-3">
         <input type="hidden" name="csrfToken" value={data.csrfToken} />
         <input type="hidden" name="siteKey" value={form.reviewSiteKey} />
         <p>{messages.verify}</p>
@@ -81,8 +81,10 @@
         </div>
       </form>
     {:else}
-      <ol class="context-panel list-decimal space-y-4 marker:font-semibold">
-        <li class="ml-5 space-y-1">
+      <ol
+        class="workspace-section list-decimal space-y-3 pl-5 marker:font-semibold"
+      >
+        <li class="space-y-1">
           <a
             class="font-medium underline underline-offset-4"
             href="https://dash.cloudflare.com/?to=/:account/turnstile"
@@ -91,7 +93,7 @@
           </a>
           <p>{messages.widgetSetup}</p>
         </li>
-        <li class="ml-5 space-y-1">
+        <li class="space-y-1">
           <a
             class="font-medium underline underline-offset-4"
             href="https://dash.cloudflare.com/?to=/:account/workers-and-pages"
@@ -102,7 +104,11 @@
         </li>
       </ol>
 
-      <form method="POST" action="?/prepare" class="context-panel space-y-3">
+      <form
+        method="POST"
+        action="?/prepare"
+        class="workspace-section space-y-3"
+      >
         <input type="hidden" name="csrfToken" value={data.csrfToken} />
         <div class="admin-section-header">
           <h2>{messages.prepare}</h2>
@@ -139,7 +145,7 @@
     {/if}
 
     {#if data.enabled}
-      <details class="context-panel space-y-3">
+      <details class="workspace-section space-y-3">
         <summary class="cursor-pointer font-semibold">
           {messages.disable}
         </summary>

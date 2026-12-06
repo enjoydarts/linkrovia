@@ -36,20 +36,21 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{m.title}</h1>
     <p>{m.intro}</p>
     {#if data.demoGuest}<DemoSettingsNotice locale={data.locale} />{/if}
   </header>
-  <div class="admin-section-stack">
-    <section class="context-panel space-y-4" aria-labelledby="storage-heading">
+  <div class="workspace-columns">
+    <section
+      class="workspace-section space-y-4"
+      aria-labelledby="storage-heading"
+    >
       <div class="admin-section-header">
         <h2 id="storage-heading">{m.database}</h2>
       </div>
-      <p
-        class="inline-block rounded-md border border-line bg-canvas px-2.5 py-1 text-sm font-medium"
-      >
+      <p class="text-sm font-medium text-muted">
         {data.health.database.status === 'available'
           ? m.connected
           : m.unavailable}
@@ -73,7 +74,7 @@
       {/if}
     </section>
     <section
-      class="context-panel space-y-3"
+      class="workspace-section space-y-3"
       aria-labelledby="analytics-heading"
     >
       <div class="admin-section-header">
@@ -81,9 +82,7 @@
           {m.analytics}
         </h2>
       </div>
-      <p
-        class="inline-block rounded-md border border-line bg-canvas px-2.5 py-1 text-sm font-medium"
-      >
+      <p class="text-sm font-medium text-muted">
         {analyticsDeferred
           ? m.unconfigured
           : data.health.analytics === 'available'
@@ -102,13 +101,14 @@
         </a>
       {/if}
     </section>
-    <section class="context-panel space-y-3" aria-labelledby="clicks-heading">
+    <section
+      class="workspace-section space-y-3"
+      aria-labelledby="clicks-heading"
+    >
       <div class="admin-section-header">
         <h2 id="clicks-heading">{m.clicks}</h2>
       </div>
-      <p
-        class="inline-block rounded-md border border-line bg-canvas px-2.5 py-1 text-sm font-medium"
-      >
+      <p class="text-sm font-medium text-muted">
         {analyticsDeferred ? m.unconfigured : m[data.health.clicks.status]}
       </p>
       <dl class="space-y-2 text-sm">
@@ -143,7 +143,7 @@
       {/if}
     </section>
     <section
-      class="context-panel space-y-3"
+      class="workspace-section space-y-3"
       aria-labelledby="conversions-heading"
     >
       <div class="admin-section-header">
@@ -151,9 +151,7 @@
           {m.conversions}
         </h2>
       </div>
-      <p
-        class="inline-block rounded-md border border-line bg-canvas px-2.5 py-1 text-sm font-medium"
-      >
+      <p class="text-sm font-medium text-muted">
         {m[data.health.conversions.status]}
       </p>
       {#if data.health.conversions.oldestDueAt !== null}
@@ -164,8 +162,8 @@
       {/if}
     </section>
     {#if data.health.version}
-      <details class="context-panel space-y-3">
-        <summary class="cursor-pointer text-lg font-semibold">
+      <details class="workspace-section col-span-full space-y-3">
+        <summary class="cursor-pointer font-semibold">
           {m.version}
         </summary>
         <dl class="space-y-2 text-sm">

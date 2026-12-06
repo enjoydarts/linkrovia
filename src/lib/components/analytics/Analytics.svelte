@@ -269,7 +269,7 @@
     </p>
   {/if}
 {:else if report}
-  <div class="context-panel report-summary">
+  <div class="workspace-section report-summary">
     <div class="report-head">
       <div class="metric">
         <span>{m.clicks}</span>
@@ -311,7 +311,7 @@
       </p>{/if}
   </div>
   <div class="report-charts">
-    <section class="context-panel">
+    <section class="report-section">
       <h2>{periodTitle}</h2>
       {#if showSeriesChart}
         <ReportChart
@@ -344,7 +344,7 @@
       {/snippet}
       {@render tableDisclosure(m.seriesTable, !showSeriesChart, seriesTable)}
     </section>
-    <section class="context-panel">
+    <section class="report-section">
       <h2>{m.breakdown}</h2>
       {#if report.dimension === 'traffic'}
         <p class="filter-links">
@@ -391,17 +391,22 @@
 {@render repair?.()}
 
 <style>
-  h2 {
-    font-size: 1.2rem;
-    font-weight: 650;
-    margin: 0;
-  }
   .report-charts {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: start;
-    gap: 1rem;
+    gap: 1.5rem;
+    border-block-start: 1px solid var(--ui-border);
+    padding-block-start: 1rem;
     margin-top: 1rem;
+  }
+  .report-section {
+    min-inline-size: 0;
+  }
+  h2 {
+    font-size: 1.0625rem;
+    font-weight: 680;
+    letter-spacing: -0.025em;
   }
   .filter-links {
     display: flex;
@@ -417,26 +422,30 @@
   .report-controls {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    align-items: center;
     gap: 0.6rem;
     margin-bottom: 0.8rem;
   }
   .presets {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.375rem;
+    gap: 0.25rem;
   }
   .presets a {
     display: inline-flex;
     align-items: center;
     min-height: 2.25rem;
     padding-inline: 0.625rem;
-    border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-sm);
-    color: var(--ui-link);
+    color: var(--ui-text-muted);
     font-size: 0.875rem;
   }
+  .presets a:hover {
+    color: var(--ui-link);
+    background: var(--ui-surface);
+  }
   .presets a[aria-current='true'] {
+    color: var(--ui-link);
     background: var(--ui-accent-surface);
     font-weight: 650;
   }
@@ -446,10 +455,8 @@
     flex-wrap: wrap;
     align-items: end;
     gap: 0.625rem;
-    padding: 0.75rem;
-    background: var(--ui-surface);
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-sm);
+    padding-block: 0.75rem;
+    border-block-start: 1px solid var(--ui-border);
   }
   .filter-toggle-control {
     position: absolute;
@@ -461,7 +468,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    min-height: 44px;
+    min-height: 2.25rem;
     padding: 0.5rem 0.85rem;
     border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-sm);
@@ -472,6 +479,9 @@
   .filter-toggle-control:focus-visible + .filter-toggle {
     outline: 2px solid var(--ui-focus);
     outline-offset: 3px;
+  }
+  .filter-toggle-control:checked + .filter-toggle {
+    background: var(--ui-accent-surface);
   }
   .filter-toggle-control:not(:checked) ~ .filters {
     display: none;
@@ -514,7 +524,7 @@
     font-weight: 650;
   }
   .count {
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-size: clamp(2rem, 4vw, 2.75rem);
     letter-spacing: -0.05em;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
@@ -548,7 +558,6 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    background: var(--ui-surface);
   }
   th,
   td {
@@ -570,41 +579,23 @@
     .report-charts {
       grid-template-columns: 1fr;
     }
+    .report-section + .report-section {
+      border-block-start: 1px solid var(--ui-border);
+      padding-block-start: 1rem;
+    }
   }
   @media (max-width: 600px) {
-    .filter-toggle-control {
-      display: block;
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      clip-path: inset(50%);
-    }
-    .filter-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      min-height: 40px;
-      padding: 0.5rem 0.75rem;
-      border-radius: var(--ui-radius-sm);
-      background: var(--ui-accent-surface);
-      color: var(--ui-link);
-      cursor: pointer;
-    }
-    .filter-toggle-control:focus-visible + .filter-toggle {
-      outline: 2px solid var(--ui-focus);
-      outline-offset: 3px;
-    }
-    .filter-toggle-control:not(:checked) ~ .filters {
-      display: none;
-    }
-    .filters {
-      margin-top: 0.625rem;
-    }
     .filters label {
       flex: 1 1 min(125px, 100%);
     }
     .filters button {
       width: 100%;
+    }
+  }
+  @media (pointer: coarse) {
+    .presets a,
+    .filter-toggle {
+      min-height: 2.75rem;
     }
   }
 </style>

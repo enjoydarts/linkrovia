@@ -38,10 +38,10 @@
 <style>
   .ai-usage {
     display: grid;
-    gap: 0.4rem;
-    border-left: 3px solid var(--ui-primary);
-    padding: 0.65rem 1rem;
-    background: var(--ui-accent-surface);
+    gap: 0.25rem;
+    padding-block: 0.65rem;
+    border-block: 1px solid var(--ui-border);
+    font-size: 0.875rem;
   }
   p {
     margin: 0;

@@ -505,6 +505,7 @@
     "domainConflict": "此域名已添加。"
   },
   "linkList": {
+    "actions": "操作",
     "copy": "复制短链接",
     "copied": "短链接已复制。",
     "copyError": "请选择短链接并手动复制。",
@@ -637,7 +638,7 @@
     "destination": "目标网址",
     "title": "标题",
     "domain": "域名",
-    "slug": "短路径",
+    "slug": "短链路径",
     "slugHelp": "留空将自动生成。",
     "redirect": "重定向类型",
     "enabled": "启用",
@@ -701,6 +702,7 @@
     "manual": "请选择配置文本并手动复制。"
   },
   "navigation": {
+    "manage": "管理",
     "groups": {
       "workspace": "工作区",
       "tools": "链接工具",

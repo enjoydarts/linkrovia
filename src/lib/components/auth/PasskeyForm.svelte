@@ -137,7 +137,7 @@
   }
 </script>
 
-<form method="POST" action={endpoint} onsubmit={submit} class="space-y-5">
+<form method="POST" action={endpoint} onsubmit={submit} class="space-y-4">
   <p>
     {mode !== 'login'
       ? messages['passkey.createHelp']
@@ -172,7 +172,7 @@
     <button
       type="submit"
       disabled={busy || !hydrated}
-      class="rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover disabled:opacity-60"
+      class="auth-action auth-action-primary w-full"
     >
       {busy
         ? messages['passkey.busy']

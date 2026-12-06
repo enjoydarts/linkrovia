@@ -17,7 +17,7 @@
 <svelte:head>
   <title>{messages['admin.overview']} · {brand.name}</title>
 </svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="workspace-intro">
     <h1>{messages['admin.overview']}</h1>
     <a href="/admin/links/new" class="admin-button admin-button-primary">
@@ -26,7 +26,7 @@
   </header>
   {#if data.report}
     <section
-      class="context-panel overview-metric"
+      class="workspace-section overview-metric"
       aria-labelledby="overview-clicks"
     >
       <div class="metric-value">
@@ -55,7 +55,7 @@
         canConfigure={data.user.role === 'owner'}
       />
     {:else}
-      <section class="context-panel" aria-labelledby="analytics-heading">
+      <section class="workspace-section" aria-labelledby="analytics-heading">
         <div class="admin-section-header section-heading">
           <h2 id="analytics-heading">{analytics.title}</h2>
           <a href="/admin/analytics">
@@ -114,9 +114,9 @@
         {/if}
       </section>
     {/if}
-    <div class="link-cards">
+    <div class="link-lists">
       <section
-        class="context-panel link-card recent"
+        class="workspace-section link-list"
         aria-labelledby="recent-links"
       >
         <div class="admin-section-header section-heading">
@@ -143,7 +143,7 @@
       </section>
       {#if data.report}
         <section
-          class="context-panel link-card"
+          class="workspace-section link-list"
           aria-labelledby="popular-heading"
         >
           <div class="admin-section-header section-heading">
@@ -173,7 +173,7 @@
   </div>
   {#if data.report}
     <section
-      class="context-panel link-card"
+      class="workspace-section link-list"
       aria-labelledby="breakdown-heading"
     >
       <div class="admin-section-header section-heading">
@@ -225,7 +225,7 @@
     gap: 0.35rem;
   }
   .metric-value strong {
-    font-size: clamp(2.5rem, 4vw, 3.5rem);
+    font-size: clamp(2rem, 4vw, 2.75rem);
     line-height: 1;
     letter-spacing: -0.05em;
     font-variant-numeric: tabular-nums;
@@ -239,13 +239,14 @@
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
     align-items: start;
-    gap: var(--admin-section-gap);
+    gap: var(--admin-section-gap) 2rem;
   }
   .section-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
   }
   .section-heading > a {
     color: var(--ui-text-muted);
@@ -292,9 +293,7 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
-    margin-top: 1rem;
-    padding-top: 1.15rem;
-    border-top: 1px solid var(--ui-border);
+    margin-top: 0.75rem;
   }
   .chart-heading h3 {
     font-size: 0.9rem;
@@ -323,20 +322,20 @@
     padding: 0.4rem;
     border-bottom: 1px solid var(--ui-border);
   }
-  .link-cards {
+  .link-lists {
     display: grid;
     gap: var(--admin-section-gap);
   }
-  .link-card ul {
-    margin-top: 1rem;
+  .link-list ul {
+    margin-top: 0.65rem;
   }
-  .link-card li {
+  .link-list li {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    min-height: 3.25rem;
-    padding: 0.75rem 0;
+    min-height: 2.75rem;
+    padding-block: 0.55rem;
     border-top: 1px solid var(--ui-border);
   }
   .popular li span {
@@ -363,16 +362,22 @@
     font-size: 0.83rem;
   }
   .state-indicator {
+    display: inline-flex;
     flex: none;
-    border-radius: 999px;
-    padding: 0.3rem 0.58rem;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--ui-text-muted);
-    background: var(--ui-background);
-    font-size: 0.76rem;
+    font-size: 0.8125rem;
   }
-  .state-indicator.enabled {
-    color: var(--ui-positive);
-    background: var(--ui-accent-surface);
+  .state-indicator::before {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: var(--ui-text-muted);
+    content: '';
+  }
+  .state-indicator.enabled::before {
+    background: var(--ui-positive);
   }
   .empty {
     margin-top: 1rem;
@@ -381,12 +386,12 @@
     .dashboard-content {
       grid-template-columns: 1fr;
     }
-    .link-cards {
+    .link-lists {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   @media (max-width: 650px) {
-    .link-cards {
+    .link-lists {
       grid-template-columns: 1fr;
     }
   }

@@ -2,8 +2,13 @@ import { EventEmitter } from 'node:events';
 import type { ClientRequest, IncomingMessage } from 'node:http';
 import type { RequestOptions } from 'node:https';
 import { PassThrough } from 'node:stream';
+import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchPageHead } from '../../services/page-metadata/fetch-page.mjs';
+import {
+  fetchFaviconHead,
+  fetchFaviconRaster,
+  fetchPageHead,
+} from '../../services/page-metadata/fetch-page.mjs';
 
 const url = 'https://example.com/page';
 
@@ -12,7 +17,7 @@ function fakePage(
   headers: IncomingMessage['headers'] = {
     'content-type': 'text/html; charset=utf-8',
   },
-  body = '<head><title>Example</title></head>',
+  body: string | Buffer = '<head><title>Example</title></head>',
 ) {
   return vi.fn(
     (
@@ -182,6 +187,133 @@ describe('metadata HTTPS transport', () => {
       await expect(result).resolves.toBeNull();
       dns.resolve([{ address: '8.8.8.8', family: 4 }]);
       await vi.advanceTimersByTimeAsync(0);
+      expect(request).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('favicon HTTPS transport', () => {
+  const lookup = async () => [{ address: '8.8.8.8', family: 4 }];
+
+  it('provides the final verified HTML location for relative icon URLs', async () => {
+    const first = fakePage(302, { location: 'https://example.org/folder/' });
+    const second = fakePage();
+    const request: typeof first = vi.fn((options, callback) =>
+      options.hostname === 'example.com'
+        ? first(options, callback)
+        : second(options, callback),
+    );
+    await expect(fetchFaviconHead(url, { lookup, request })).resolves.toEqual({
+      kind: 'ok',
+      value: {
+        html: '<head><title>Example</title></head>',
+        url: 'https://example.org/folder/',
+      },
+    });
+  });
+
+  it('retains a verified page URL for favicon fallback after a non-HTML or missing page', async () => {
+    for (const status of [200, 404]) {
+      const request = fakePage(
+        status,
+        { 'content-type': 'application/json' },
+        '{}',
+      );
+      await expect(fetchFaviconHead(url, { lookup, request })).resolves.toEqual(
+        {
+          kind: 'miss',
+          url,
+        },
+      );
+    }
+  });
+
+  it.each(['jpeg', 'png', 'gif', 'webp'] as const)(
+    'normalizes a pinned %s response to bounded PNG',
+    async (format) => {
+      const raster = await sharp({
+        create: { width: 128, height: 64, channels: 3, background: '#c92950' },
+      })
+        .toFormat(format)
+        .toBuffer();
+      const result = await fetchFaviconRaster('https://example.com/icon', {
+        lookup,
+        request: fakePage(200, { 'content-type': `image/${format}` }, raster),
+      });
+      expect(result.kind).toBe('ok');
+      if (result.kind === 'ok') {
+        expect(result.value.subarray(0, 8).toString('hex')).toBe(
+          '89504e470d0a1a0a',
+        );
+        await expect(sharp(result.value).metadata()).resolves.toMatchObject({
+          format: 'png',
+          width: 64,
+          height: 32,
+        });
+      }
+    },
+  );
+
+  it('decodes a PNG-embedded ICO with a valid directory', async () => {
+    const png = await sharp({
+      create: { width: 16, height: 16, channels: 4, background: '#c92950' },
+    })
+      .png()
+      .toBuffer();
+    const directory = Buffer.from([
+      0, 0, 1, 0, 1, 0, 16, 16, 0, 0, 1, 0, 32, 0, 0, 0, 0, 0, 22, 0, 0, 0,
+    ]);
+    directory.writeUInt32LE(png.length, 14);
+    const result = await fetchFaviconRaster('https://example.com/favicon.ico', {
+      lookup,
+      request: fakePage(
+        200,
+        { 'content-type': 'image/x-icon' },
+        Buffer.concat([directory, png]),
+      ),
+    });
+    expect(result.kind).toBe('ok');
+    if (result.kind === 'ok') {
+      await expect(sharp(result.value).metadata()).resolves.toMatchObject({
+        format: 'png',
+        width: 16,
+        height: 16,
+      });
+    }
+  });
+
+  it.each([
+    { type: 'image/svg+xml', body: '<svg />' },
+    { type: 'image/png', body: Buffer.from('89504e470d0a1a0a', 'hex') },
+    { type: 'image/png', body: Buffer.alloc(65_537) },
+  ])(
+    'rejects a non-raster, malformed, or oversized body ($type)',
+    async ({ type, body }) => {
+      await expect(
+        fetchFaviconRaster('https://example.com/icon.png', {
+          lookup,
+          request: fakePage(200, { 'content-type': type }, body),
+        }),
+      ).resolves.toEqual({ kind: 'miss' });
+    },
+  );
+
+  it('reports a pending DNS timeout as unavailable', async () => {
+    vi.useFakeTimers();
+    try {
+      const dns =
+        Promise.withResolvers<{ address: string; family: number }[]>();
+      const request = fakePage();
+      const result = fetchFaviconRaster('https://example.com/icon.png', {
+        lookup: () => dns.promise,
+        request,
+      });
+      await vi.advanceTimersByTimeAsync(5_000);
+      await expect(result).resolves.toEqual({ kind: 'unavailable' });
+      dns.resolve([{ address: '8.8.8.8', family: 4 }]);
+      await Promise.resolve();
       expect(request).not.toHaveBeenCalled();
     } finally {
       vi.useRealTimers();

@@ -1,209 +1,222 @@
 <script lang="ts">
+  import { afterNavigate } from '$app/navigation';
   import { page } from '$app/state';
+  import Archive from '@lucide/svelte/icons/archive';
+  import ChartNoAxesCombined from '@lucide/svelte/icons/chart-no-axes-combined';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import Globe from '@lucide/svelte/icons/globe';
+  import KeyRound from '@lucide/svelte/icons/key-round';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Link2 from '@lucide/svelte/icons/link-2';
-  import ChartNoAxesCombined from '@lucide/svelte/icons/chart-no-axes-combined';
-  import { analyticsMessages } from '$lib/components/analytics/messages';
-  import Upload from '@lucide/svelte/icons/upload';
-  import Archive from '@lucide/svelte/icons/archive';
-  import { backupMessages } from './backup/messages';
-  import Route from '@lucide/svelte/icons/route';
-  import Globe from '@lucide/svelte/icons/globe';
-  import Settings from '@lucide/svelte/icons/settings';
-  import Sparkles from '@lucide/svelte/icons/sparkles';
-  import ShieldCheck from '@lucide/svelte/icons/shield-check';
-  import Shield from '@lucide/svelte/icons/shield';
-  import KeyRound from '@lucide/svelte/icons/key-round';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Menu from '@lucide/svelte/icons/menu';
+  import Route from '@lucide/svelte/icons/route';
+  import Settings from '@lucide/svelte/icons/settings';
+  import Shield from '@lucide/svelte/icons/shield';
+  import ShieldCheck from '@lucide/svelte/icons/shield-check';
+  import Sparkles from '@lucide/svelte/icons/sparkles';
+  import Upload from '@lucide/svelte/icons/upload';
   import X from '@lucide/svelte/icons/x';
-  import { csvMessages } from './import/messages';
+  import { analyticsMessages } from '$lib/components/analytics/messages';
   import Brand from '$lib/components/Brand.svelte';
   import { messagesFor, uiMessages } from '$lib/i18n/locale';
   import { linkMessages } from '$lib/i18n/links';
   import { preferenceMessages } from '$lib/i18n/preferences';
   import type { LayoutProps } from './$types';
+  import { backupMessages } from './backup/messages';
   import { adminBreadcrumbs } from './breadcrumbs';
+  import { csvMessages } from './import/messages';
   import './admin-context.css';
 
   let { data, children }: LayoutProps = $props();
   let messages = $derived(messagesFor(data.locale));
+  let copy = $derived(uiMessages(data.locale));
   let links = $derived(linkMessages(data.locale));
   let preferences = $derived(preferenceMessages(data.locale));
-  let nav = $derived(
-    [
-      {
-        href: '/admin',
-        label: messages['admin.overview'],
-        icon: LayoutDashboard,
-      },
-      { href: '/admin/links', label: links.links, icon: Link2 },
-      {
-        href: '/admin/analytics',
-        label: analyticsMessages(data.locale).title,
-        icon: ChartNoAxesCombined,
-      },
-      {
-        href: '/admin/import',
-        label: csvMessages(data.locale).title,
-        icon: Upload,
-      },
-      { href: '/admin/utm', label: 'UTM', icon: Route },
-      {
-        href: '/admin/guardian',
-        label: uiMessages(data.locale).guardian.title,
-        icon: ShieldCheck,
-      },
-      { href: '/admin/domains', label: links.domains, icon: Globe },
-      ...(data.user.role === 'owner'
-        ? [
-            {
-              href: '/admin/backup',
-              label: backupMessages(data.locale).title,
-              icon: Archive,
-            },
-            { href: '/admin/integrations/mcp', label: 'MCP', icon: Route },
-          ]
-        : []),
-      {
-        href: '/admin/settings/ai',
-        label: uiMessages(data.locale).aiInsights.settings,
-        icon: Sparkles,
-      },
-      { href: '/admin/settings', label: preferences.settings, icon: Settings },
-      ...(data.demoGuest || data.user.role === 'owner'
-        ? [
-            {
-              href: '/admin/settings/security',
-              label: messages['admin.security'],
-              icon: Shield,
-            },
-          ]
-        : []),
-      {
-        href: '/admin/api-keys',
-        label: messages['admin.apiKeys'],
-        icon: KeyRound,
-      },
-    ].filter(
-      (item) =>
-        !data.demoGuest ||
-        [
-          '/admin',
-          '/admin/links',
-          '/admin/analytics',
-          '/admin/guardian',
-          '/admin/settings',
-          '/admin/settings/ai',
-          '/admin/settings/security',
-        ].includes(item.href),
+  let pathname = $derived(page.url.pathname.replace(/\/$/, ''));
+  let workspace = $derived([
+    {
+      href: '/admin',
+      label: messages['admin.overview'],
+      icon: LayoutDashboard,
+    },
+    { href: '/admin/links', label: links.links, icon: Link2 },
+    {
+      href: '/admin/analytics',
+      label: analyticsMessages(data.locale).title,
+      icon: ChartNoAxesCombined,
+    },
+  ]);
+  let groups = $derived([
+    {
+      label: copy.navigation.groups.tools,
+      items: [
+        ...(data.demoGuest
+          ? []
+          : [
+              {
+                href: '/admin/import',
+                label: csvMessages(data.locale).title,
+                icon: Upload,
+              },
+              { href: '/admin/utm', label: 'UTM', icon: Route },
+            ]),
+        {
+          href: '/admin/guardian',
+          label: copy.guardian.title,
+          icon: ShieldCheck,
+        },
+      ],
+    },
+    {
+      label: copy.navigation.groups.instance,
+      items: [
+        ...(data.demoGuest
+          ? []
+          : [{ href: '/admin/domains', label: links.domains, icon: Globe }]),
+        ...(data.user.role === 'owner'
+          ? [
+              {
+                href: '/admin/backup',
+                label: backupMessages(data.locale).title,
+                icon: Archive,
+              },
+              { href: '/admin/integrations/mcp', label: 'MCP', icon: Route },
+            ]
+          : []),
+        {
+          href: '/admin/settings/ai',
+          label: copy.aiInsights.settings,
+          icon: Sparkles,
+        },
+        {
+          href: '/admin/settings',
+          label: preferences.settings,
+          icon: Settings,
+        },
+        ...(data.demoGuest || data.user.role === 'owner'
+          ? [
+              {
+                href: '/admin/settings/security',
+                label: messages['admin.security'],
+                icon: Shield,
+              },
+            ]
+          : []),
+        ...(data.demoGuest
+          ? []
+          : [
+              {
+                href: '/admin/api-keys',
+                label: messages['admin.apiKeys'],
+                icon: KeyRound,
+              },
+            ]),
+      ],
+    },
+  ]);
+  let manageActive = $derived(
+    groups.some((group) =>
+      group.items.some(({ href }) => current(href, pathname)),
     ),
-  );
-  let navigationCopy = $derived(uiMessages(data.locale).navigation);
-  const groupKeys = ['workspace', 'tools', 'instance'] as const;
-  type GroupKey = (typeof groupKeys)[number];
-  function groupFor(href: string): GroupKey {
-    if (
-      href === '/admin' ||
-      href === '/admin/links' ||
-      href === '/admin/analytics'
-    )
-      return 'workspace';
-    if (
-      href === '/admin/import' ||
-      href === '/admin/utm' ||
-      href === '/admin/guardian'
-    )
-      return 'tools';
-    return 'instance';
-  }
-  let groups = $derived(
-    groupKeys.map((key) => ({
-      key,
-      label: navigationCopy.groups[key],
-      items: nav.filter((item) => groupFor(item.href) === key),
-    })),
   );
   let breadcrumbs = $derived(
-    adminBreadcrumbs(
-      page.route.id,
-      page.url.pathname,
-      data.locale,
-      page.data.linkContext,
-    ),
+    page.route.id === '/admin' || page.route.id === '/admin/links'
+      ? []
+      : adminBreadcrumbs(
+          page.route.id,
+          page.url.pathname,
+          data.locale,
+          page.data.linkContext,
+        ),
   );
   let drawer: HTMLDialogElement;
-  function active(href: string, path: string) {
-    if (href === '/admin') return href === path;
-    if (href === '/admin/settings') {
-      return (
-        path === href ||
-        (path.startsWith(`${href}/`) &&
-          path !== `${href}/ai` &&
-          !path.startsWith(`${href}/ai/`) &&
-          path !== `${href}/security` &&
-          !path.startsWith(`${href}/security/`))
-      );
+  let manageMenu: HTMLElement;
+  let accountMenu = $state<HTMLElement>();
+
+  afterNavigate(({ from, to }) => {
+    if (!from || !to || from.url.pathname === to.url.pathname) return;
+    drawer?.close();
+    manageMenu?.hidePopover?.();
+    accountMenu?.hidePopover?.();
+  });
+
+  function current(href: string, path: string) {
+    if (href === path) return 'page';
+    if (href === '/admin' || !path.startsWith(href + '/')) return undefined;
+    if (
+      href === '/admin/settings' &&
+      ['/admin/settings/ai', '/admin/settings/security'].some(
+        (section) => path === section || path.startsWith(section + '/'),
+      )
+    ) {
+      return undefined;
     }
-    return path === href || path.startsWith(`${href}/`);
+    return 'location';
   }
 </script>
 
-{#snippet navigation()}
-  <nav aria-label={messages['admin.title']} class="navigation">
-    {#each groups as group (group.key)}
-      <p class="nav-group">{group.label}</p>
-      {#each group.items as item (item.href)}
+{#snippet entries(items: typeof workspace, onNavigate: () => void)}
+  <ul class="nav-list">
+    {#each items as item (item.href)}
+      <li>
         <a
+          class="nav-entry"
           href={item.href}
-          aria-current={active(item.href, page.url.pathname)
-            ? item.href === page.url.pathname
-              ? 'page'
-              : 'location'
-            : undefined}
-          onclick={() => drawer?.close()}
+          aria-current={current(item.href, pathname)}
+          onclick={onNavigate}
         >
-          <span class="nav-icon">
-            <item.icon size={18} strokeWidth={1.8} aria-hidden="true" />
-          </span>
+          <item.icon size={17} strokeWidth={1.8} aria-hidden="true" />
           <span>{item.label}</span>
         </a>
-      {/each}
+      </li>
     {/each}
-  </nav>
+  </ul>
 {/snippet}
+
+{#snippet management(onNavigate: () => void)}
+  {#each groups as group (group.label)}
+    <p class="nav-group">{group.label}</p>
+    {@render entries(group.items, onNavigate)}
+  {/each}
+{/snippet}
+
 <div class="admin-shell">
-  <aside class="sidebar">
-    <div class="sidebar-brand"><Brand href="/admin" /></div>
-    {@render navigation()}
-  </aside>
-  <dialog
-    id="admin-navigation"
-    class="drawer"
-    bind:this={drawer}
-    aria-label={messages['admin.title']}
-  >
-    <div class="drawer-header">
-      <Brand href="/admin" />
-      <form method="dialog">
+  <header class="topbar">
+    <div class="shell-inner topbar-inner">
+      <div class="topbar-brand"><Brand href="/admin" /></div>
+      <nav class="workspace-nav" aria-label={copy.navigation.groups.workspace}>
+        {#each workspace as item (item.href)}
+          <a
+            class="workspace-tab"
+            href={item.href}
+            aria-current={current(item.href, pathname)}
+          >
+            {item.label}
+          </a>
+        {/each}
         <button
-          class="drawer-close"
-          type="submit"
-          aria-label={navigationCopy.close}
+          class="workspace-tab manage-trigger"
+          type="button"
+          aria-current={manageActive ? 'location' : undefined}
+          popovertarget="admin-manage"
         >
-          <X size={22} />
+          {copy.navigation.manage}
+          <ChevronDown size={14} strokeWidth={1.8} aria-hidden="true" />
         </button>
-      </form>
-    </div>
-    {@render navigation()}
-  </dialog>
-  <div class="admin-content">
-    <header class="topbar">
-      <div class="topbar-inner">
+        <div
+          class="shell-popover manage-menu"
+          id="admin-manage"
+          popover="auto"
+          bind:this={manageMenu}
+        >
+          {@render management(() => manageMenu.hidePopover())}
+        </div>
+      </nav>
+      <div class="topbar-actions">
         <button
           class="menu-button"
           type="button"
-          aria-label={navigationCopy.open}
+          aria-label={copy.navigation.open}
           aria-haspopup="dialog"
           aria-controls="admin-navigation"
           commandfor="admin-navigation"
@@ -213,63 +226,47 @@
               drawer.showModal();
           }}
         >
-          <Menu size={23} />
+          <Menu size={20} aria-hidden="true" />
         </button>
-        <nav class="breadcrumbs" aria-label={navigationCopy.breadcrumb}>
-          <ol>
-            {#each breadcrumbs as crumb, index (index)}
-              <li class:current={index === breadcrumbs.length - 1}>
-                {#if index > 0}<span
-                    class="breadcrumb-separator"
-                    aria-hidden="true"
-                  >
-                    /
-                  </span>{/if}
-                {#if crumb.href && index < breadcrumbs.length - 1}
-                  <a href={crumb.href}>{crumb.label}</a>
-                {:else}
-                  <span
-                    aria-current={index === breadcrumbs.length - 1
-                      ? 'page'
-                      : undefined}
-                  >
-                    {crumb.label}
-                  </span>
-                {/if}
-              </li>
-            {/each}
-          </ol>
-        </nav>
         {#if data.demoGuest}
           <div class="demo-account">
-            <span>Demo</span><a href="/login">
-              {messages['login.submit']}
-            </a>
+            <span>Demo</span>
+            <a href="/login">{messages['login.submit']}</a>
           </div>
         {:else}
           <div class="account">
             <button
               class="account-trigger"
               type="button"
-              aria-label={navigationCopy.account}
+              aria-label={copy.navigation.account}
               popovertarget="admin-account"
             >
               <span class="account-mark" aria-hidden="true">
                 {data.user.email.slice(0, 1).toUpperCase()}
               </span>
-              <span class="account-summary-email">{data.user.email}</span>
-              <span class="account-chevron">
-                <ChevronDown size={15} aria-hidden="true" />
-              </span>
             </button>
-            <div class="account-menu" id="admin-account" popover="auto">
-              <span class="account-email">{data.user.email}</span>
-              <span class="account-zone">
-                {preferences.effective}: {data.timeZone}
-              </span>
+            <div
+              class="shell-popover account-menu"
+              id="admin-account"
+              popover="auto"
+              bind:this={accountMenu}
+            >
+              <div class="account-identity">
+                <span class="account-email">{data.user.email}</span>
+                <span class="account-zone">
+                  {preferences.effective}: {data.timeZone}
+                </span>
+              </div>
+              <a
+                class="account-link"
+                href="/admin/settings#personal-preferences"
+                onclick={() => accountMenu?.hidePopover()}
+              >
+                {copy.settingsGroups.personal}
+              </a>
               <form method="POST" action="/logout">
                 <input type="hidden" name="csrfToken" value={data.csrfToken} />
-                <button type="submit" class="signout">
+                <button type="submit" class="account-link">
                   {messages['admin.signOut']}
                 </button>
               </form>
@@ -277,166 +274,280 @@
           </div>
         {/if}
       </div>
-    </header>
+    </div>
+  </header>
+  <dialog
+    id="admin-navigation"
+    class="drawer"
+    bind:this={drawer}
+    aria-label={copy.navigation.groups.workspace}
+  >
+    <div class="drawer-header">
+      <Brand href="/admin" />
+      <form method="dialog">
+        <button
+          class="drawer-close"
+          type="submit"
+          aria-label={copy.navigation.close}
+        >
+          <X size={22} aria-hidden="true" />
+        </button>
+      </form>
+    </div>
+    <nav>
+      {@render entries(workspace, () => drawer.close())}
+      {@render management(() => drawer.close())}
+    </nav>
+  </dialog>
+  <div class="admin-content">
     {#if data.demoGuest}
-      <p class="demo-notice">{uiMessages(data.locale).demo.sharedLinks}</p>
+      <div class="demo-notice">
+        <p class="shell-inner">{copy.demo.sharedLinks}</p>
+      </div>
     {/if}
-    <main class="main-content">{@render children()}</main>
+    {#if breadcrumbs.length}
+      <nav
+        class="shell-inner breadcrumbs"
+        aria-label={copy.navigation.breadcrumb}
+      >
+        <ol>
+          {#each breadcrumbs as crumb, index (index)}
+            <li>
+              {#if index > 0}
+                <span class="breadcrumb-separator" aria-hidden="true">/</span>
+              {/if}
+              {#if crumb.href && index < breadcrumbs.length - 1}
+                <a href={crumb.href}>{crumb.label}</a>
+              {:else}
+                <span aria-current="page">{crumb.label}</span>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+      </nav>
+    {/if}
+    <main class="shell-inner main-content">{@render children()}</main>
   </div>
 </div>
 
 <style>
   .admin-shell {
+    --shell-topbar-height: 64px;
+    --shell-width: 1280px;
+    --shell-gutter: clamp(16px, 3.28vw, 42px);
+    --shell-edge: max(
+      var(--shell-gutter),
+      calc((100vw - var(--shell-width)) / 2 + var(--shell-gutter))
+    );
     min-height: 100vh;
-    display: grid;
-    grid-template-columns: 212px minmax(0, 1fr);
     background: var(--ui-background);
     color: var(--ui-text);
   }
-  .sidebar,
-  .drawer {
-    background: light-dark(#f9fbfc, #111d30);
-    color: var(--ui-text);
-  }
-  .sidebar {
-    padding: 0 12px 24px;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow-y: auto;
-    border-inline-end: 1px solid var(--ui-border);
-  }
-  .sidebar-brand {
-    display: flex;
-    align-items: center;
-    min-height: 72px;
-    padding: 0 6px;
-    border-bottom: 1px solid var(--ui-border);
-  }
-  .navigation {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .nav-group {
-    margin: 22px 11px 8px;
-    color: var(--ui-text-muted);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
-    opacity: 0.8;
-  }
-  .navigation a {
-    display: grid;
-    grid-template-columns: 27px minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    min-height: 38px;
-    padding: 6px 11px 6px 8px;
-    border: 1px solid transparent;
-    border-radius: 10px;
-    color: var(--ui-text-muted);
-    font-size: 14px;
-    font-weight: 530;
-    text-decoration: none;
-    transition:
-      background-color 140ms ease,
-      border-color 140ms ease,
-      color 140ms ease;
-  }
-  .nav-icon {
-    display: grid;
-    width: 27px;
-    height: 27px;
-    place-items: center;
-    border-radius: 7px;
-  }
-  .navigation a:hover {
-    background: light-dark(var(--ui-background), var(--brand-ink-panel));
-    color: var(--ui-text);
-  }
-  .navigation a[aria-current] {
-    background: light-dark(var(--ui-accent-surface), var(--brand-ink-panel));
-    color: var(--ui-link);
-    font-weight: 650;
-  }
-  .navigation a:focus-visible,
-  .drawer-close:focus-visible {
-    outline: 3px solid var(--ui-focus);
-    outline-offset: 2px;
-  }
-  .admin-content {
-    min-width: 0;
-    --shell-gutter: clamp(20px, 3vw, 36px);
-  }
-  .topbar {
-    border-bottom: 1px solid var(--ui-border);
-    background: var(--ui-surface);
-  }
-  .topbar-inner {
-    min-height: 72px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
+  .shell-inner {
+    width: 100%;
+    max-width: var(--shell-width);
+    margin-inline: auto;
     padding-inline: var(--shell-gutter);
   }
-  .breadcrumbs {
-    min-width: 0;
-    flex: 1;
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-background);
   }
-  .breadcrumbs ol {
+  .topbar-inner {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(24px, 3.6vw, 52px);
+    min-height: var(--shell-topbar-height);
+  }
+  .topbar-brand {
     display: flex;
     align-items: center;
     min-width: 0;
+    max-width: 185px;
+  }
+  .topbar-brand :global(.brand-lockup) {
+    gap: 9px;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    letter-spacing: -0.04em;
+  }
+  .topbar-brand :global(img) {
+    width: 32px;
+    height: 32px;
+  }
+  .topbar-brand :global(.brand-lockup > span) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .workspace-nav {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(12px, 1.66vw, 24px);
+  }
+  .workspace-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-inline: 4px;
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .workspace-tab:hover,
+  .workspace-tab[aria-current],
+  .manage-trigger:has(+ :popover-open) {
+    color: var(--ui-text);
+  }
+  .workspace-tab[aria-current] {
+    font-weight: 700;
+  }
+  .workspace-tab[aria-current]::after {
+    position: absolute;
+    inset: auto 2px -1px;
+    height: 2px;
+    background: var(--ui-primary);
+    content: '';
+  }
+  .manage-trigger,
+  .account-trigger,
+  .drawer-close,
+  .menu-button {
+    cursor: pointer;
+  }
+  .manage-trigger:has(+ :popover-open) :global(svg) {
+    transform: rotate(180deg);
+  }
+  .topbar-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+  .menu-button {
+    display: none;
+  }
+  .account-trigger,
+  .drawer-close {
+    display: grid;
+    min-width: 44px;
+    min-height: 44px;
+    place-items: center;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text);
+  }
+  .account-trigger {
+    justify-items: end;
+  }
+  .account-mark {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border: 1px solid var(--ui-border);
+    border-radius: 50%;
+    background: var(--ui-surface);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .account-trigger:hover .account-mark,
+  .account:has(:popover-open) .account-mark {
+    border-color: var(--ui-control-border);
+  }
+  .shell-popover {
+    position: fixed;
+    max-width: calc(100vw - var(--shell-gutter) * 2);
+    max-height: calc(100dvh - var(--shell-topbar-height) - 12px);
+    overflow: auto;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    box-shadow: var(--ui-shadow-raised);
+  }
+  .manage-menu {
+    inset: calc(var(--shell-topbar-height) + 5px) auto auto
+      calc(var(--shell-edge) + 380px);
+    top: calc(anchor(bottom, var(--shell-topbar-height)) + 5px);
+    left: anchor(left, calc(var(--shell-edge) + 380px));
+    width: 232px;
+  }
+  .account-menu {
+    inset: calc(var(--shell-topbar-height) + 5px) var(--shell-edge) auto auto;
+    top: calc(anchor(bottom, var(--shell-topbar-height)) + 5px);
+    right: anchor(right, var(--shell-edge));
+    width: max-content;
+    max-width: min(300px, calc(100vw - var(--shell-gutter) * 2));
+    min-width: 200px;
+  }
+  .nav-list {
+    display: grid;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .breadcrumbs li {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    flex: 0 0 auto;
+  .nav-group {
+    margin: 12px 10px 3px;
     color: var(--ui-text-muted);
-    font-size: 13px;
-    white-space: nowrap;
-  }
-  .breadcrumbs li.current,
-  .breadcrumbs li:nth-last-child(2) {
-    flex: 0 1 auto;
-  }
-  .breadcrumbs li.current {
-    color: var(--ui-text);
+    font-size: 0.75rem;
     font-weight: 650;
   }
-  .breadcrumbs li > a,
-  .breadcrumbs li > span:not(.breadcrumb-separator) {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .breadcrumbs li:first-child {
-    flex-shrink: 0;
-  }
-  .breadcrumb-separator {
-    flex: none;
-    margin: 0 10px;
-    opacity: 0.7;
-  }
-  .breadcrumbs a {
-    color: inherit;
+  .nav-entry,
+  .account-link {
+    display: flex;
+    width: 100%;
+    min-height: 36px;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 10px;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-text);
+    font-size: 0.875rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+    text-align: start;
     text-decoration: none;
   }
-  .breadcrumbs a:hover {
-    color: var(--ui-link);
-    text-decoration: underline;
+  .nav-entry :global(svg) {
+    flex: none;
+    color: var(--ui-text-muted);
   }
-  .demo-notice {
-    padding: 9px var(--shell-gutter);
-    border-bottom: 1px solid var(--ui-border);
+  .nav-entry:hover,
+  .account-link:hover {
+    background: var(--ui-background);
+  }
+  .nav-entry[aria-current] {
     background: var(--ui-accent-surface);
-    color: var(--ui-text);
-    font-size: 13px;
+    font-weight: 700;
+  }
+  .account-identity {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 4px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--ui-border);
+    overflow-wrap: anywhere;
+  }
+  .account-email {
+    font-size: 0.8125rem;
+    font-weight: 650;
+  }
+  .account-zone {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+  }
+  .account-link {
+    min-height: 44px;
   }
   .demo-account {
     display: flex;
@@ -447,108 +558,79 @@
     white-space: nowrap;
   }
   .demo-account a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
     color: var(--ui-link);
     font-weight: 650;
   }
-  .account {
-    flex: none;
-  }
-  .account-trigger {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding-inline: 6px;
-    border-radius: var(--ui-radius-sm);
-    cursor: pointer;
-  }
-  .account-trigger:hover,
-  .account:has(.account-menu:popover-open) .account-trigger {
-    background: var(--ui-background);
-  }
-  .account-trigger:focus-visible {
-    outline: 3px solid var(--ui-focus);
-    outline-offset: 2px;
-  }
-  .account-mark {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
+  .demo-notice {
+    padding-block: 9px;
+    border-bottom: 1px solid var(--ui-border);
     background: var(--ui-accent-surface);
-    color: var(--ui-link);
-    font-weight: 700;
+    font-size: 0.8125rem;
   }
-  .account-summary-email {
-    max-width: 170px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 13px;
-    font-weight: 600;
+  .breadcrumbs {
+    padding-block-start: 12px;
   }
-  .account-chevron {
-    color: var(--ui-text-muted);
-  }
-  .account:has(.account-menu:popover-open) .account-chevron {
-    transform: rotate(180deg);
-  }
-  .account-menu {
-    position: absolute;
-    inset: 72px var(--shell-gutter) auto auto;
-    top: calc(anchor(bottom, 72px) + 5px);
-    right: anchor(right, var(--shell-gutter));
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     margin: 0;
-    width: max-content;
-    max-width: min(300px, calc(100vw - var(--shell-gutter) * 2));
-    padding: 16px;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-md);
-    background: var(--ui-surface);
-    color: var(--ui-text);
-    box-shadow: var(--ui-shadow-raised);
+    padding: 0;
+    list-style: none;
   }
-  .account-email,
-  .account-zone {
-    display: block;
+  .breadcrumbs li {
+    display: flex;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 32px;
+    align-items: center;
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+  }
+  .breadcrumb-separator {
+    flex: none;
+    margin-inline: 8px;
+  }
+  .breadcrumbs a,
+  .breadcrumbs [aria-current] {
     overflow-wrap: anywhere;
   }
-  .account-email {
-    font-size: 13px;
+  .breadcrumbs [aria-current] {
+    color: var(--ui-text);
     font-weight: 650;
   }
-  .account-zone {
-    margin-top: 4px;
-    color: var(--ui-text-muted);
-    font-size: 11px;
+  .breadcrumbs a {
+    display: flex;
+    min-height: inherit;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
   }
-  .signout {
-    min-height: 44px;
-    margin-top: 6px;
+  .breadcrumbs a:hover {
     color: var(--ui-link);
-    font-size: 13px;
-    font-weight: 650;
-  }
-  .signout:hover {
     text-decoration: underline;
   }
   .main-content {
-    width: 100%;
-    padding: 36px var(--shell-gutter) 80px;
+    min-width: 0;
+    padding-block: 34px 80px;
   }
-  .menu-button {
-    display: none;
+  .breadcrumbs + .main-content {
+    padding-block-start: 16px;
   }
   .drawer {
     position: fixed;
     inset: 0 auto 0 0;
-    width: min(280px, 85vw);
+    width: min(300px, 85vw);
     max-height: none;
     height: 100dvh;
     margin: 0;
-    padding: 24px 16px;
+    padding: 16px;
     border: 0;
+    background: var(--ui-surface);
+    color: var(--ui-text);
   }
   .drawer::backdrop {
     background: rgb(0 0 0 / 55%);
@@ -557,70 +639,64 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin: 0 8px 32px;
+    gap: 4px;
+    margin-bottom: 8px;
   }
-  .drawer-close {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--ui-text);
+  .drawer-header :global(.brand-lockup) {
+    min-height: 44px;
+  }
+  .drawer-header :global(.brand-lockup > span) {
+    overflow-wrap: anywhere;
+  }
+  .drawer .nav-entry {
+    min-height: 44px;
+  }
+  .workspace-tab:focus-visible,
+  .nav-entry:focus-visible,
+  .drawer-close:focus-visible,
+  .menu-button:focus-visible,
+  .breadcrumbs a:focus-visible,
+  .demo-account a:focus-visible,
+  .account-trigger:focus-visible,
+  .account-link:focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+  .workspace-tab:focus-visible {
+    outline-offset: -2px;
   }
   @media (max-width: 767px) {
     .admin-shell {
-      display: block;
-    }
-    .sidebar {
-      display: none;
+      --shell-topbar-height: 55px;
     }
     .topbar-inner {
-      gap: 10px;
+      gap: 8px;
+    }
+    .topbar-brand {
+      max-width: none;
+    }
+    .workspace-nav {
+      display: none;
     }
     .menu-button {
       display: grid;
-      place-items: center;
-      flex: none;
       width: 44px;
       height: 44px;
-      color: var(--ui-text);
+      place-items: center;
+      border-radius: var(--ui-radius-sm);
+      color: var(--ui-text-muted);
     }
-    .account-summary-email {
+    .demo-account {
+      gap: 6px;
+    }
+    .demo-account span {
       display: none;
     }
-    .main-content {
-      padding-block: 28px 60px;
-    }
-  }
-  @media (max-width: 480px) {
-    .topbar-inner {
-      flex-wrap: wrap;
-      gap: 0 8px;
-      padding-block: 6px 10px;
-    }
-    .menu-button {
-      order: 0;
-    }
-    .demo-account,
-    .account {
-      order: 1;
-      margin-left: auto;
-    }
-    .breadcrumbs {
-      order: 2;
-      flex-basis: 100%;
-    }
-    .breadcrumbs ol {
-      flex-wrap: wrap;
-      gap: 4px 0;
-    }
     .breadcrumbs li {
-      white-space: normal;
+      min-height: 44px;
     }
-    .breadcrumbs li > a,
-    .breadcrumbs li > span:not(.breadcrumb-separator) {
-      overflow: visible;
-      overflow-wrap: anywhere;
+    .main-content {
+      padding-block: 21px 60px;
     }
   }
 </style>

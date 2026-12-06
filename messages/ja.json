@@ -505,6 +505,7 @@
     "domainConflict": "このドメインは既に追加されています。"
   },
   "linkList": {
+    "actions": "操作",
     "copy": "短縮URLをコピー",
     "copied": "短縮URLをコピーしました。",
     "copyError": "短縮URLを選択してコピーしてください。",
@@ -637,7 +638,7 @@
     "destination": "転送先 URL",
     "title": "タイトル",
     "domain": "ドメイン",
-    "slug": "短縮パス",
+    "slug": "スラッグ",
     "slugHelp": "空欄の場合は自動生成します。",
     "redirect": "転送方式",
     "enabled": "有効にする",
@@ -701,6 +702,7 @@
     "manual": "設定のテキストを選択してコピーしてください。"
   },
   "navigation": {
+    "manage": "管理",
     "groups": {
       "workspace": "ワークスペース",
       "tools": "リンクツール",

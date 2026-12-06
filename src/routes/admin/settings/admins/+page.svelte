@@ -29,7 +29,7 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{m.title}</h1>
     <p>{m.intro}</p>
@@ -45,13 +45,13 @@
   <div class="admin-section-stack">
     {#if form?.inviteUrl}
       {@const url = form.inviteUrl}
-      <section class="context-panel space-y-3">
+      <section class="workspace-notice workspace-notice-accent space-y-3">
         <label for="invite-url" class="block font-medium">{m.link}</label>
         <p id="invite-help" class="text-sm text-muted">{m.share}</p>
         <input
           id="invite-url"
           type="text"
-          class="admin-control w-full"
+          class="admin-control block w-full max-w-2xl"
           value={url}
           readonly
           aria-describedby="invite-help"
@@ -74,7 +74,7 @@
         method="POST"
         action="?/invite"
         aria-labelledby="invite-admin-heading"
-        class="context-panel scroll-mt-24 space-y-3"
+        class="workspace-section scroll-mt-24 space-y-3"
       >
         <input type="hidden" name="csrfToken" value={data.csrfToken} />
         <div class="admin-section-header">
@@ -91,7 +91,7 @@
           required
           autocomplete="off"
           maxlength="254"
-          class="admin-control w-full"
+          class="admin-control block w-full max-w-2xl"
         />
         <div class="admin-form-footer">
           {#if form?.code}
@@ -114,14 +114,17 @@
       <p role="alert">{messages['passkey.unavailable']}</p>
     {/if}
 
-    <section class="context-panel space-y-3" aria-labelledby="admin-members">
+    <section
+      class="workspace-section space-y-3"
+      aria-labelledby="admin-members"
+    >
       <div class="admin-section-header">
         <h2 id="admin-members">{m.admins}</h2>
       </div>
       {#if data.admins.length}
-        <ul class="divide-y divide-line rounded-lg border border-line">
+        <ul class="workspace-rows">
           {#each data.admins as admin (admin.id)}
-            <li class="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li class="flex flex-wrap items-center justify-between gap-3 py-2">
               <p class="min-w-0 break-all">{admin.email}</p>
               {#if admin.disabled_at !== null}
                 <span class="text-muted">{m.disabled}</span>
@@ -157,14 +160,17 @@
         <p class="text-muted">{m.noAdmins}</p>
       {/if}
     </section>
-    <section class="context-panel space-y-3" aria-labelledby="admin-pending">
+    <section
+      class="workspace-section space-y-3"
+      aria-labelledby="admin-pending"
+    >
       <div class="admin-section-header">
         <h2 id="admin-pending">{m.pending}</h2>
       </div>
       {#if data.invitations.length}
-        <ul class="divide-y divide-line rounded-lg border border-line">
+        <ul class="workspace-rows">
           {#each data.invitations as invitation (invitation.id)}
-            <li class="flex flex-wrap items-center justify-between gap-3 p-4">
+            <li class="flex flex-wrap items-center justify-between gap-3 py-2">
               <div class="min-w-0 break-all">
                 <p>{invitation.email}</p>
                 <p class="text-sm text-muted">

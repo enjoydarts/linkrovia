@@ -24,6 +24,7 @@
     const colors = () => {
       // Resolve light-dark() and nested custom properties through a real CSS property.
       const probe = document.createElement('span');
+      probe.style.transitionProperty = 'none';
       document.body.appendChild(probe);
       const resolve = (name: string) => {
         probe.style.color = `var(${name})`;
@@ -136,12 +137,12 @@
 <style>
   .chart {
     position: relative;
-    height: 16rem;
+    height: 15rem;
     min-width: 0;
-    margin: 1rem 0;
+    margin-block: 0.75rem;
   }
   .chart.breakdown {
-    height: 18rem;
+    height: 16rem;
   }
   canvas {
     display: block;

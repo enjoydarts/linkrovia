@@ -4,6 +4,7 @@
   import type { Locale } from '$lib/i18n/locale';
   import { linkExtra, linkMessages } from '$lib/i18n/links';
   import { interpretLocalDateTime } from '$lib/timezone/timezone';
+  import DestinationFavicon from './DestinationFavicon.svelte';
 
   type Domain = {
     id: string;
@@ -34,6 +35,7 @@
     formAction,
     onsubmit,
     busy = false,
+    faviconsAvailable = false,
     suggestions,
   }: {
     locale: Locale;
@@ -45,6 +47,7 @@
     formAction?: string;
     onsubmit?: (event: SubmitEvent) => void;
     busy?: boolean;
+    faviconsAvailable?: boolean;
     suggestions?: Snippet;
     values?: {
       domainId: string;
@@ -63,6 +66,10 @@
   } = $props();
   let m = $derived(linkMessages(locale));
   let x = $derived(linkExtra(locale));
+  let destination = $derived(
+    values?.destinationUrl ?? link?.destinationUrl ?? '',
+  );
+  let faviconDestination = $derived(destination);
   let redirectStatus = $derived(
     Number(values?.status ?? link?.redirectType ?? 302),
   );
@@ -140,7 +147,7 @@
   action={formAction}
   {onsubmit}
   inert={busy}
-  class="context-panel link-form"
+  class="link-form"
 >
   <input type="hidden" name="csrfToken" value={csrfToken} />
   {#if suggestions}<input type="submit" hidden />{/if}
@@ -165,28 +172,32 @@
                 ? x.slugConflict
                 : m.error}
     </p>{/if}
-  <div class="space-y-2">
+  <div class="form-field">
     <label for="destinationUrl" class="block font-medium">
       {m.destination}
-    </label><input
-      id="destinationUrl"
-      name="destinationUrl"
-      type="url"
-      required
-      value={values?.destinationUrl ?? link?.destinationUrl ?? ''}
-      class="admin-control w-full"
-    />
-  </div>
-  <div class="address-fields">
-    <div class="space-y-2">
-      <label for="title" class="block font-medium">{m.title}</label><input
-        id="title"
-        name="title"
-        value={values?.title ?? link?.title ?? ''}
+    </label>
+    <div class="destination-field">
+      <span class="destination-icon">
+        <DestinationFavicon
+          destinationUrl={faviconDestination}
+          enabled={faviconsAvailable}
+        />
+      </span>
+      <input
+        id="destinationUrl"
+        name="destinationUrl"
+        type="url"
+        required
+        value={destination}
+        oninput={() => (faviconDestination = '')}
+        onblur={({ currentTarget }) =>
+          (faviconDestination = currentTarget.value)}
         class="admin-control w-full"
       />
     </div>
-    <div class="space-y-2">
+  </div>
+  <div class="address-fields">
+    <div class="form-field">
       <label for="domainId" class="block font-medium">
         {m.domain}
       </label><select
@@ -205,7 +216,7 @@
           </option>{/each}
       </select>
     </div>
-    <div class="space-y-2">
+    <div class="form-field">
       <label for="slug" class="block font-medium">{m.slug}</label><input
         id="slug"
         name="slug"
@@ -218,8 +229,17 @@
       </p>
     </div>
   </div>
+  <div class="form-field">
+    <label for="title" class="block font-medium">{m.title}</label>
+    <input
+      id="title"
+      name="title"
+      value={values?.title ?? link?.title ?? ''}
+      class="admin-control w-full"
+    />
+  </div>
   {@render suggestions?.()}
-  <label class="flex items-center gap-2">
+  <label class="enabled-field">
     <input
       type="checkbox"
       name="active"
@@ -233,7 +253,7 @@
       <ChevronDown size={17} aria-hidden="true" />
     </summary>
     <div class="option-fields">
-      <div class="space-y-2">
+      <div class="form-field">
         <label for="status" class="block font-medium">
           {m.redirect}
         </label><select
@@ -256,8 +276,8 @@
           </p>{/if}
       </div>
       <fieldset class="schedule-fields">
-        <legend class="px-1 font-medium">{m.timezone} {timeZone}</legend>
-        <div class="space-y-2">
+        <legend>{m.timezone} {timeZone}</legend>
+        <div class="form-field">
           <label for="startsAt" class="block font-medium">
             {m.startsAt}
           </label><input
@@ -292,7 +312,7 @@
           {/if}
           {@render utcPreview('startsAt-utc', startUtc)}
         </div>
-        <div class="space-y-2">
+        <div class="form-field">
           <label for="expiresAt" class="block font-medium">
             {m.expiresAt}
           </label><input
@@ -328,7 +348,7 @@
           {@render utcPreview('expiresAt-utc', expiryUtc)}
         </div>
       </fieldset>
-      <div class="space-y-2">
+      <div class="form-field">
         <label for="tags" class="block font-medium">{m.tags}</label><input
           id="tags"
           name="tags"
@@ -361,55 +381,97 @@
 <style>
   .link-form {
     display: grid;
-    gap: clamp(1.15rem, 2.5vw, 1.6rem);
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1.125rem;
+    max-inline-size: 45rem;
+    min-inline-size: 0;
+    font-size: 0.875rem;
+  }
+  .form-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+    align-content: start;
+    min-inline-size: 0;
+  }
+  .form-field label,
+  .enabled-field {
+    font-weight: 600;
+  }
+  .destination-field {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .destination-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.4375rem;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .destination-field input {
+    padding-inline-start: 2.25rem;
   }
   .address-fields,
   .schedule-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.875rem 1rem;
     min-width: 0;
   }
-  .address-fields > :first-child {
-    grid-column: 1 / -1;
+  .enabled-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
   }
   .link-options {
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-md);
-    background: var(--ui-background);
+    border-block-start: 1px solid var(--ui-border);
   }
-  .link-options summary {
+  summary {
     display: flex;
-    min-height: 2.9rem;
+    min-block-size: 2.75rem;
     align-items: center;
     justify-content: space-between;
-    gap: 0.55rem;
-    padding: 0.55rem 0.85rem;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
     list-style: none;
-    font-weight: 680;
+    font-weight: 650;
     cursor: pointer;
+  }
+  summary:hover {
     color: var(--ui-link);
   }
-  .link-options summary::-webkit-details-marker {
+  summary::-webkit-details-marker {
     display: none;
+  }
+  summary :global(svg) {
+    flex: none;
+  }
+  .link-options[open] summary :global(svg) {
+    transform: rotate(180deg);
   }
   .option-fields {
     display: grid;
-    gap: 1rem;
-    padding: 1rem 0.85rem;
-    border-top: 1px solid var(--ui-border);
+    gap: 1.125rem;
+    padding-block: 0.375rem 0.5rem;
+  }
+  .option-fields select#status {
+    justify-self: start;
   }
   .schedule-fields {
     border: 0;
     padding: 0;
   }
   .schedule-fields legend {
-    margin-bottom: 0.55rem;
+    margin-block-end: 0.5rem;
     padding: 0;
     color: var(--ui-text-muted);
     overflow-wrap: anywhere;
   }
-  @media (max-width: 700px) {
+  @media (max-width: 600px) {
     .address-fields,
     .schedule-fields {
       grid-template-columns: minmax(0, 1fr);

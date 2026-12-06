@@ -152,11 +152,13 @@
 </script>
 
 <svelte:head><title>{m.wizardTitle} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header space-y-3">
-    <h1 class="text-3xl font-semibold tracking-tight">{m.wizardTitle}</h1>
+    <h1>{m.wizardTitle}</h1>
     <p>{m.wizardIntro}</p>
-    <dl class="context-panel grid gap-4 text-sm">
+    <dl
+      class="workspace-section workspace-fields grid gap-4 text-sm sm:grid-cols-2"
+    >
       <div class="min-w-0 space-y-1">
         <dt class="font-medium">{m.hostname}</dt>
         <dd class="break-all font-mono">{data.domain.hostname}</dd>
@@ -171,8 +173,8 @@
   {#if data.isOwner && data.domain.hostname !== data.managementHostname}
     <div class="admin-section-stack">
       {#if data.domain.status !== 'active'}
-        <section class="context-panel space-y-4">
-          <h2 class="text-xl font-semibold">{automatic.title}</h2>
+        <section class="workspace-section space-y-4">
+          <h2>{automatic.title}</h2>
           <p>{automatic.intro}</p>
           <p class="text-sm">{operationMessages.scopes}</p>
           <a
@@ -187,7 +189,7 @@
             method="POST"
             action="?/attach"
             autocomplete="off"
-            class="space-y-3"
+            class="workspace-fields space-y-3"
           >
             <input type="hidden" name="csrfToken" value={data.csrfToken} />
             <input type="hidden" name="version" value={data.domain.version} />
@@ -263,11 +265,11 @@
         </section>
       {/if}
       <div class="admin-section-stack">
-        <details class="context-panel space-y-4">
-          <summary class="cursor-pointer text-xl font-semibold">
+        <details class="workspace-section space-y-4">
+          <summary class="cursor-pointer font-semibold">
             {automatic.manual}
           </summary>
-          <h2 class="text-xl font-semibold">Cloudflare Workers &amp; Pages</h2>
+          <h2>Cloudflare Workers &amp; Pages</h2>
           <ol class="list-decimal space-y-2 pl-5">
             <li>
               <a
@@ -287,8 +289,8 @@
           <p class="text-sm">{m.externalDns}</p>
           <p class="text-sm font-medium">{m.noWorkersCname}</p>
         </details>
-        <section class="context-panel space-y-4">
-          <h2 class="text-xl font-semibold">{m.checkConnection}</h2>
+        <section class="workspace-section space-y-4">
+          <h2>{m.checkConnection}</h2>
           <p class="text-sm">{m.httpsOnly}</p>
           <button
             type="button"
@@ -308,8 +310,8 @@
       </div>
     </div>
     {#if data.managementAvailable && data.domain.status === 'active' && data.domain.verifiedAt && data.domain.providerMode === 'cloudflare_custom_domain'}
-      <section class="context-panel space-y-4">
-        <h2 class="text-xl font-semibold">{managementMessages.title}</h2>
+      <section class="workspace-section space-y-4">
+        <h2>{managementMessages.title}</h2>
         <p>{managementMessages.description}</p>
         <form method="POST" action="?/management" class="space-y-3">
           <input type="hidden" name="csrfToken" value={data.csrfToken} />
@@ -341,9 +343,9 @@
     {#if data.domain.managed}
       <details
         open={form?.operation === 'detach'}
-        class="context-panel space-y-4"
+        class="workspace-section space-y-4"
       >
-        <summary class="cursor-pointer text-xl font-semibold">
+        <summary class="cursor-pointer font-semibold">
           {automatic.detachTitle}
         </summary>
         <p class="text-sm">{operationMessages.scopes}</p>
@@ -359,7 +361,7 @@
           method="POST"
           action="?/detach"
           autocomplete="off"
-          class="space-y-3"
+          class="workspace-fields space-y-3"
         >
           <input type="hidden" name="csrfToken" value={data.csrfToken} />
           <input type="hidden" name="version" value={data.domain.version} />
@@ -419,7 +421,7 @@
       </p>
     {/if}
     {#if data.domain.status === 'active'}<details
-        class="context-panel space-y-3"
+        class="workspace-section space-y-3"
       >
         <summary class="cursor-pointer font-semibold">{m.disconnect}</summary>
         <button
@@ -432,6 +434,6 @@
         </button>
       </details>{/if}
   {:else}
-    <p class="rounded-md border border-line p-4" role="note">{m.readOnly}</p>
+    <p class="workspace-notice" role="note">{m.readOnly}</p>
   {/if}
 </div>

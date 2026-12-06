@@ -11,46 +11,43 @@
 </script>
 
 <svelte:head><title>{m.edit} · {brand.name}</title></svelte:head>
-<div class="admin-section-stack">
+<div class="admin-section-stack link-settings">
   {#if form?.code === 'temporary_redirect'}
-    <p role="alert" class="text-negative">
+    <p role="alert" class="link-warning">
       {protection.temporaryRedirect}
     </p>
   {/if}
   {#if data.demoGuest && !data.canEditLink && data.link}
-    <section class="context-panel">
-      <dl class="demo-details">
-        <div>
-          <dt>{m.destination}</dt>
-          <dd>{data.link.destinationUrl}</dd>
-        </div>
-        <div>
-          <dt>{m.status}</dt>
-          <dd>{data.link.isActive ? m.active : m.inactive}</dd>
-        </div>
-        <div>
-          <dt>{m.tag}</dt>
-          <dd>{data.link.tags.join(', ') || '—'}</dd>
-        </div>
-      </dl>
-    </section>
+    <dl class="demo-details">
+      <div>
+        <dt>{m.destination}</dt>
+        <dd>{data.link.destinationUrl}</dd>
+      </div>
+      <div>
+        <dt>{m.status}</dt>
+        <dd>{data.link.isActive ? m.active : m.inactive}</dd>
+      </div>
+      <div>
+        <dt>{m.tag}</dt>
+        <dd>{data.link.tags.join(', ') || '—'}</dd>
+      </div>
+    </dl>
   {:else}
     <LinkForm
       formAction="?/save"
       locale={data.locale}
       csrfToken={data.csrfToken}
       domains={data.domains}
+      faviconsAvailable={data.faviconsAvailable}
       link={data.link}
       timeZone={data.timeZone}
       error={form?.code === 'temporary_redirect' ? undefined : form?.code}
       values={form && 'values' in form ? form.values : undefined}
     />
     {#if data.link && !data.demoGuest}
-      <details class="context-panel">
-        <summary class="cursor-pointer font-medium text-negative">
-          {x.deleteHelp}
-        </summary>
-        <form method="POST" action="?/remove" class="mt-4 space-y-4">
+      <details class="delete-link">
+        <summary>{x.deleteHelp}</summary>
+        <form method="POST" action="?/remove" class="space-y-4">
           <input type="hidden" name="csrfToken" value={data.csrfToken} />
           <input
             type="hidden"
@@ -72,16 +69,42 @@
 </div>
 
 <style>
-  .demo-details {
+  .link-settings {
+    max-inline-size: 45rem;
+    font-size: 0.875rem;
+  }
+  .link-warning {
+    padding: 0.75rem;
+    border-radius: var(--ui-radius-sm);
+    color: var(--ui-negative);
+    background: var(--ui-negative-surface);
+  }
+  .demo-details div {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: minmax(6rem, 1fr) minmax(0, 3fr);
+    gap: 0.375rem 1rem;
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--ui-border);
   }
   .demo-details dt {
     color: var(--ui-text-muted);
-    font-size: 0.85rem;
   }
   .demo-details dd {
-    margin: 0.25rem 0 0;
     overflow-wrap: anywhere;
+  }
+  .delete-link {
+    border-block-start: 1px solid var(--ui-border);
+  }
+  .delete-link summary {
+    min-block-size: 2.75rem;
+    padding-block: 0.75rem;
+    color: var(--ui-negative);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 440px) {
+    .demo-details div {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

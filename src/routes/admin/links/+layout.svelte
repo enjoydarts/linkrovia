@@ -6,6 +6,7 @@
   import Copy from '@lucide/svelte/icons/copy';
   import Plus from '@lucide/svelte/icons/plus';
   import { analyticsMessages } from '$lib/components/analytics/messages';
+  import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
   import { linkExtra, linkMessages } from '$lib/i18n/links';
   import { linkSectionLabels } from '../breadcrumbs';
   import { detailNavigation, listMessages } from './messages';
@@ -90,6 +91,10 @@
           {#if data.linkContext}
             {@const shortUrl = data.linkContext.shortUrl}
             <div class="record-identity">
+              <DestinationFavicon
+                destinationUrl={data.linkContext.destinationHref ?? ''}
+                enabled={data.faviconsAvailable}
+              />
               {#if data.linkContext.title}
                 <span class="record-name">{data.linkContext.title}</span>
               {/if}
@@ -155,7 +160,7 @@
     </div>
   </div>
 {:else}
-  <div class="link-workspace admin-page">
+  <div class="link-workspace admin-page" class:library-workspace={!isNew}>
     <header class="workspace-intro">
       <h1>{isNew ? m.create : m.links}</h1>
       {#if !isNew}
@@ -172,6 +177,18 @@
   .link-workspace {
     min-width: 0;
     container-type: inline-size;
+  }
+  .library-workspace {
+    --admin-section-gap: 0.875rem;
+  }
+  .library-workspace .workspace-intro {
+    align-items: center;
+    border: 0;
+    padding-block-end: 0;
+  }
+  .library-workspace h1 {
+    font-size: clamp(1.4rem, 2.4vw, 1.75rem);
+    letter-spacing: -0.04em;
   }
   .link-header {
     padding-block-end: 0;
@@ -196,7 +213,7 @@
   .record-identity {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     gap: 0.25rem 0.8rem;
     min-width: 0;
     overflow-wrap: anywhere;

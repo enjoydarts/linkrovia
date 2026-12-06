@@ -8,7 +8,7 @@
 </script>
 
 <svelte:head><title>{m.domains} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -23,12 +23,9 @@
     </div>
   </header>
   <div class="admin-section-stack">
-    <ul
-      class="context-panel context-list divide-y divide-line rounded-lg border border-line"
-      aria-label={m.domains}
-    >
+    <ul class="workspace-rows" aria-label={m.domains}>
       {#each data.domains as domain (domain.id)}
-        <li class="flex flex-wrap items-center justify-between gap-3 p-4">
+        <li class="flex flex-wrap items-center justify-between gap-3 py-2">
           <div class="min-w-0">
             {#if domain.hostname === data.managementHostname}
               <a
@@ -41,13 +38,13 @@
                 {domain.hostname}
               </span>{/if}
             {#if domain.hostname === data.managementHostname}<span
-                class="ml-2 rounded bg-surface-muted px-2 py-1 text-xs"
+                class="ml-2 text-xs text-muted"
               >
                 {m.management}
               </span>{/if}
           </div>
           <div class="flex flex-wrap items-center gap-3 text-sm">
-            <span class="rounded-md bg-surface-muted px-2.5 py-1">
+            <span class="text-muted">
               {m.connection}: {m.statuses[domain.connectionStatus] ??
                 domain.connectionStatus}
             </span>
@@ -62,17 +59,17 @@
               </a>{/if}
           </div>
         </li>
-      {:else}<li class="p-4">{m.none}</li>{/each}
+      {:else}<li class="py-3">{m.none}</li>{/each}
     </ul>
     {#if data.isOwner}
-      <section class="context-panel space-y-4" aria-labelledby="add-domain">
-        <h2 id="add-domain" class="scroll-mt-24 text-xl font-semibold">
+      <section class="workspace-section space-y-4" aria-labelledby="add-domain">
+        <h2 id="add-domain" class="scroll-mt-24">
           {m.addDomain}
         </h2>
         <p class="text-sm">{m.addHelp}</p>
         <form method="POST" class="space-y-4">
           <input type="hidden" name="csrfToken" value={data.csrfToken} />
-          <div class="space-y-2">
+          <div class="workspace-fields space-y-2">
             <label for="hostname" class="block font-medium">{m.hostname}</label>
             <input
               id="hostname"
@@ -93,7 +90,7 @@
           </button>
         </form>
       </section>
-    {:else}<p class="rounded-md border border-line p-4 text-sm" role="note">
+    {:else}<p class="workspace-notice text-sm" role="note">
         {m.readOnly}
       </p>{/if}
   </div>

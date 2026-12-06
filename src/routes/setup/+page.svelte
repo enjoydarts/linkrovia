@@ -67,24 +67,21 @@
   description={messages['setup.subtitle']}
 >
   {#if data.step !== 'configuration'}
-    <nav class="setup-progress" aria-label={messages['setup.title']}>
-      <span class:current={data.step === 'token'}>
-        <b>01</b>
+    <ol class="setup-progress" aria-label={messages['setup.title']}>
+      <li aria-current={data.step === 'token' ? 'step' : undefined}>
         {messages['setup.step1']}
-      </span>
-      <span class:current={data.step === 'management'}>
-        <b>02</b>
+      </li>
+      <li aria-current={data.step === 'management' ? 'step' : undefined}>
         {domainMessages.heading}
-      </span>
-      <span class:current={data.step === 'owner'}>
-        <b>03</b>
+      </li>
+      <li aria-current={data.step === 'owner' ? 'step' : undefined}>
         {messages['setup.step2']}
-      </span>
-    </nav>
+      </li>
+    </ol>
   {/if}
-  <div class="space-y-8">
+  <div class="space-y-5">
     {#if data.step === 'token'}
-      <section class="space-y-5">
+      <section class="space-y-4">
         <h2 class="text-xl font-semibold">{messages['setup.step1']}</h2>
         <p class="leading-relaxed">{messages['setup.tokenHelp']}</p>
         <a
@@ -95,7 +92,7 @@
         >
           {messages['setup.dashboard']} ↗
         </a>
-        <form method="POST" action="?/verify" class="space-y-5">
+        <form method="POST" action="?/verify" class="space-y-4">
           <div class="space-y-2">
             <label for="setupToken" class="block font-medium">
               {messages['setup.tokenLabel']}
@@ -116,16 +113,13 @@
           {#if errorMessage}<p role="alert" class="text-negative">
               {errorMessage}
             </p>{/if}
-          <button
-            class="rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover"
-            type="submit"
-          >
+          <button class="auth-action auth-action-primary" type="submit">
             {messages['setup.verify']}
           </button>
         </form>
       </section>
     {:else if data.step === 'management'}
-      <section class="space-y-5">
+      <section class="space-y-4">
         <h2 class="text-xl font-semibold">{domainMessages.heading}</h2>
         <p>{domainMessages.purpose}</p>
         {#if errorMessage}<p role="alert" class="text-negative">
@@ -194,7 +188,7 @@
             <button
               type="submit"
               disabled={connecting}
-              class="rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover"
+              class="auth-action auth-action-primary"
             >
               {domainMessages.connect}
             </button>
@@ -209,21 +203,18 @@
           <form method="POST" action="?/useDeployment" class="space-y-3">
             <p>{domainMessages.fallback}</p>
             <p class="break-all font-medium">{data.hostname}</p>
-            <button
-              type="submit"
-              class="rounded-md border border-control bg-surface px-4 py-2 font-medium"
-            >
+            <button type="submit" class="auth-action">
               {domainMessages.useCurrent}
             </button>
           </form>
         </details>
       </section>
     {:else if data.step === 'owner'}
-      <section class="space-y-5">
+      <section class="space-y-4">
         <h2 class="text-xl font-semibold">{messages['setup.step2']}</h2>
         {#if data.analyticsDeferred}
           <aside
-            class="space-y-2 rounded-md border border-line bg-surface-muted p-3 text-sm"
+            class="workspace-notice workspace-notice-accent space-y-2 text-sm"
             aria-labelledby="setup-analytics-heading"
           >
             <h3 id="setup-analytics-heading" class="font-semibold">
@@ -245,12 +236,12 @@
             locale={data.locale}
           />{/if}
         {#if data.passwordAvailable}
-          <details open={!data.passkeyAvailable} class="space-y-5">
+          <details open={!data.passkeyAvailable} class="space-y-4">
             <summary class="cursor-pointer font-medium">
               {messages['passkey.password']}
             </summary>
             <p>{messages['setup.ownerHelp']}</p>
-            <form method="POST" action="?/register" class="space-y-5">
+            <form method="POST" action="?/register" class="space-y-4">
               <div class="space-y-2">
                 <label for="email" class="block font-medium">
                   {messages['auth.email']}
@@ -290,10 +281,7 @@
               {#if errorMessage}<p role="alert" class="text-negative">
                   {errorMessage}
                 </p>{/if}
-              <button
-                class="rounded-md bg-primary px-4 py-2 font-medium text-on-primary hover:bg-primary-hover"
-                type="submit"
-              >
+              <button class="auth-action auth-action-primary" type="submit">
                 {messages['setup.register']}
               </button>
             </form>
@@ -303,7 +291,7 @@
           </p>{/if}
       </section>
     {:else}
-      <section class="space-y-5">
+      <section class="space-y-4">
         {#if data.configurationIssue === 'database'}
           <h2 class="text-xl font-semibold">
             {messages['setup.databaseMissing']}
@@ -340,24 +328,19 @@
 <style>
   .setup-progress {
     display: grid;
-    gap: 0.6rem;
-    margin-bottom: 1.75rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--ui-border);
+    gap: 0.4rem;
+    margin-block-end: 1.25rem;
+    padding-block-end: 1rem;
+    padding-inline-start: 1.25rem;
+    border-block-end: 1px solid var(--ui-border);
+    list-style: decimal;
   }
-  .setup-progress span {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
+  .setup-progress li {
     color: var(--ui-text-muted);
     font-size: 0.875rem;
     line-height: 1.4;
   }
-  .setup-progress b {
-    font-family: var(--ui-mono);
-    font-size: 0.75rem;
-  }
-  .setup-progress .current {
+  .setup-progress [aria-current='step'] {
     color: var(--ui-link);
     font-weight: 700;
   }

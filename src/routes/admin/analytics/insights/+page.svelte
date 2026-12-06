@@ -49,8 +49,8 @@
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
 <ReportNavigation locale={data.locale} current="insights" />
 
-<div class="insights">
-  <section class="workspace-panel section" aria-labelledby="comparison-title">
+<div class="workspace-page">
+  <section class="workspace-section" aria-labelledby="comparison-title">
     <div class="section-heading">
       <h2 id="comparison-title">{m.title}</h2>
       <p>{m.intro}</p>
@@ -59,7 +59,7 @@
       <p role="status" class="notice">{m.unavailable}</p>
     {:else}
       <div class="periods">
-        <div class="period">
+        <div>
           <h3>{m.current}</h3>
           <p class="dates">
             <time datetime={data.insights.periods.current.startDate}>
@@ -77,7 +77,7 @@
             <span>{m.clicks}</span>
           </p>
         </div>
-        <div class="period">
+        <div>
           <h3>{m.previous}</h3>
           <p class="dates">
             <time datetime={data.insights.periods.previous.startDate}>
@@ -132,7 +132,7 @@
     {/if}
   </section>
 
-  <section class="workspace-panel section" aria-labelledby="report-title">
+  <section class="workspace-section" aria-labelledby="report-title">
     <div class="section-heading report-heading">
       <div>
         <h2 id="report-title">{m.aiTitle}</h2>
@@ -228,10 +228,7 @@
   </section>
 
   {#if data.weeklyReport}
-    <section
-      class="workspace-panel section"
-      aria-labelledby="weekly-report-title"
-    >
+    <section class="workspace-section" aria-labelledby="weekly-report-title">
       <div class="section-heading">
         <h2 id="weekly-report-title">{m.weeklyReport}</h2>
         <p class="dates">
@@ -253,21 +250,8 @@
 </div>
 
 <style>
-  .insights {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-  }
-  .section {
-    padding: 1.5rem;
-  }
   .section-heading {
-    margin-bottom: 1.25rem;
-  }
-  h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin: 0 0 0.3rem;
+    margin-bottom: 0.75rem;
   }
   h3 {
     font-size: 1rem;
@@ -280,22 +264,21 @@
   .section-heading p,
   .muted,
   .dates {
-    color: var(--color-muted, #667085);
-    font-size: 0.9rem;
+    color: var(--ui-text-muted);
+    font-size: 0.875rem;
   }
   .periods {
     display: grid;
-    gap: 0.75rem;
-  }
-  .period {
-    border: 1px solid var(--ui-border);
-    border-radius: 0.6rem;
-    padding: 1rem;
+    max-inline-size: 40rem;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-block: 1px solid var(--ui-border);
   }
   .metric {
     font-size: 1.6rem;
     font-weight: 700;
     margin-bottom: 0;
+    font-variant-numeric: tabular-nums;
   }
   .metric span {
     font-size: 0.9rem;
@@ -305,12 +288,17 @@
     margin-top: 1rem;
   }
   .notice,
-  .notes,
-  .report {
-    border-left: 3px solid var(--ui-primary);
-    padding: 0.65rem 1rem;
-    margin: 1rem 0;
+  .notes {
+    border-inline-start: 2px solid var(--ui-primary);
+    padding: 0.6rem 0.875rem;
+    margin-block: 0.75rem;
     background: var(--ui-accent-surface);
+  }
+  .report {
+    margin-block: 0.75rem;
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--ui-border);
+    max-inline-size: 72ch;
   }
   .notes ul {
     margin: 0.3rem 0 0;
@@ -323,14 +311,9 @@
     flex-wrap: wrap;
     gap: 0.75rem;
   }
-  @media (min-width: 840px) {
+  @media (min-width: 420px) {
     .periods {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 640px) {
-    .section {
-      padding: 1rem;
     }
   }
 </style>

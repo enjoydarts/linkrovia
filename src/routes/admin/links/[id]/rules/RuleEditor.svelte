@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { GripVertical } from '@lucide/svelte';
+  import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import { onMount, tick, untrack } from 'svelte';
   import { enhance } from '$app/forms';
   import { page } from '$app/state';
@@ -233,64 +233,57 @@
   </p>
 
   <fieldset
-    class="min-w-0 space-y-4"
+    class="ruleset"
     disabled={!interactive || pending || failure === 'stale_link'}
   >
-    <div class="flex flex-wrap gap-3">
-      <button
-        id="add-rule"
-        type="button"
-        class={buttonClass}
-        onclick={addRule}
-        disabled={rules.length >= data.limits.maxRules}
-      >
-        {m.addRule}
-      </button>
-      <button
-        type="submit"
-        disabled={payload === initialPayload}
-        class="admin-button admin-button-primary disabled:opacity-50"
-      >
-        {pending ? m.saving : m.save}
-      </button>
+    <div class="rule-toolbar">
+      <dl>
+        <dt class="font-semibold">{m.defaultDestination}</dt>
+        <dd class="mt-1 wrap-anywhere text-muted">
+          <code>{data.destinationUrl}</code>
+        </dd>
+      </dl>
+      <div class="flex flex-wrap gap-2">
+        <button
+          id="add-rule"
+          type="button"
+          class={buttonClass}
+          onclick={addRule}
+          disabled={rules.length >= data.limits.maxRules}
+        >
+          {m.addRule}
+        </button>
+        <button
+          type="submit"
+          disabled={payload === initialPayload}
+          class="admin-button admin-button-primary disabled:opacity-50"
+        >
+          {pending ? m.saving : m.save}
+        </button>
+      </div>
     </div>
 
-    <dl class="rounded-xl border border-line bg-surface p-4 text-sm">
-      <dt class="font-semibold">{m.defaultDestination}</dt>
-      <dd class="mt-2 break-all text-muted">
-        <code>{data.destinationUrl}</code>
-      </dd>
-    </dl>
-
     {#if !rules.length}
-      <p class="text-sm text-muted">{m.empty}</p>
+      <p class="rule-empty text-muted">{m.empty}</p>
     {/if}
     {#each rules as rule, index (rule.key)}
       <fieldset
-        class={[
-          'min-w-0 space-y-4 rounded-xl border bg-surface p-4',
-          over === rule.key ? 'border-primary' : 'border-line',
-        ]}
+        class={['rule-row', { 'drag-target': over === rule.key }]}
         ondragover={(event) => allowDrop(event, rule.key)}
         ondrop={(event) => dropRule(event, index)}
       >
         <legend class="sr-only">{label(index + 1)}</legend>
-        <div class="flex flex-wrap items-start gap-3">
-          <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-page text-sm font-semibold"
-          >
-            {index + 1}
-          </span>
-          <div class="min-w-0 flex-1 space-y-2">
+        <div class="rule-summary">
+          <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-2">
               <span class="font-semibold">{label(index + 1)}</span>
-              <span class="rounded-full border border-line px-2 py-0.5 text-xs">
+              <span class={['rule-status', { 'active-rule': rule.active }]}>
                 {rule.active ? m.enabled : m.disabled}
               </span>
             </div>
-            <div class="flex flex-wrap gap-1.5 text-xs text-muted">
+            <ul class="flex flex-wrap gap-x-3 gap-y-1 text-muted">
               {#each rule.conditions as condition (condition.key)}
-                <span class="rounded-md bg-page px-2 py-1">
+                <li class="wrap-anywhere">
                   {m[condition.type]}: {platforms[condition.value] ??
                     (condition.value === 'mobile' ||
                     condition.value === 'tablet' ||
@@ -301,66 +294,63 @@
                     'language' && condition.operator === 'base_language'
                     ? ` (${m.base})`
                     : ''}
-                </span>
+                </li>
               {/each}
-            </div>
-            <p class="wrap-anywhere text-sm text-muted">
+            </ul>
+            <p class="wrap-anywhere text-muted">
               {rule.destinationUrl || m.noDestination}
             </p>
           </div>
-          <button
-            id="rule-{rule.key}-edit"
-            type="button"
-            class={buttonClass}
-            aria-expanded={expandedKey === rule.key}
-            aria-controls="rule-{rule.key}-editor"
-            onclick={() =>
-              (expandedKey = expandedKey === rule.key ? null : rule.key)}
-          >
-            {expandedKey === rule.key ? m.collapse : m.edit}<span
-              class="sr-only"
+          <div class="rule-actions">
+            <span
+              class="drag-handle"
+              draggable="true"
+              title={m.drag}
+              aria-hidden="true"
+              ondragstart={(event) => startDrag(event, rule.key)}
+              ondragend={endDrag}
             >
-              {label(index + 1)}
+              <GripVertical size={18} />
             </span>
-          </button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span
-            class="cursor-grab rounded-md border border-line p-2 text-muted active:cursor-grabbing"
-            draggable="true"
-            title={m.drag}
-            aria-hidden="true"
-            ondragstart={(event) => startDrag(event, rule.key)}
-            ondragend={endDrag}
-          >
-            <GripVertical size={18} />
-          </span>
-          <button
-            type="button"
-            class={buttonClass}
-            id="rule-{rule.key}-up"
-            aria-disabled={index === 0}
-            onclick={(event) =>
-              moveRule(index, index - 1, event.currentTarget.id)}
-          >
-            {m.moveUp}
-          </button>
-          <button
-            type="button"
-            class={buttonClass}
-            id="rule-{rule.key}-down"
-            aria-disabled={index === rules.length - 1}
-            onclick={(event) =>
-              moveRule(index, index + 1, event.currentTarget.id)}
-          >
-            {m.moveDown}
-          </button>
+            <button
+              type="button"
+              class={buttonClass}
+              id="rule-{rule.key}-up"
+              aria-disabled={index === 0}
+              onclick={(event) =>
+                moveRule(index, index - 1, event.currentTarget.id)}
+            >
+              {m.moveUp}
+            </button>
+            <button
+              type="button"
+              class={buttonClass}
+              id="rule-{rule.key}-down"
+              aria-disabled={index === rules.length - 1}
+              onclick={(event) =>
+                moveRule(index, index + 1, event.currentTarget.id)}
+            >
+              {m.moveDown}
+            </button>
+            <button
+              id="rule-{rule.key}-edit"
+              type="button"
+              class={buttonClass}
+              aria-expanded={expandedKey === rule.key}
+              aria-controls="rule-{rule.key}-editor"
+              onclick={() =>
+                (expandedKey = expandedKey === rule.key ? null : rule.key)}
+            >
+              {expandedKey === rule.key ? m.collapse : m.edit}<span
+                class="sr-only"
+              >
+                {label(index + 1)}
+              </span>
+            </button>
+          </div>
         </div>
         {#if expandedKey === rule.key}
-          <div
-            id="rule-{rule.key}-editor"
-            class="space-y-4 border-t border-line pt-4"
-          >
+          <div id="rule-{rule.key}-editor" class="rule-fields space-y-4">
             <label class="block space-y-1.5 text-sm font-medium">
               <span>{m.destination}</span>
               <input
@@ -385,7 +375,10 @@
             <div class="space-y-3">
               {#each rule.conditions as condition, conditionIndex (condition.key)}
                 <div
-                  class="grid items-end gap-2 rounded-lg border border-line p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]"
+                  class={[
+                    'condition-fields',
+                    { 'language-condition': condition.type === 'language' },
+                  ]}
                 >
                   <label class="block space-y-1.5 text-sm">
                     <span class="font-medium">{m.type}</span>
@@ -480,3 +473,109 @@
   </fieldset>
 </form>
 <noscript><p class="text-sm text-muted">{m.javascript}</p></noscript>
+
+<style>
+  .ruleset {
+    min-inline-size: 0;
+    font-size: 0.875rem;
+  }
+  .rule-toolbar,
+  .rule-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+  }
+  .rule-toolbar {
+    padding-block-end: 1rem;
+    border-block-end: 1px solid var(--ui-border);
+  }
+  .rule-toolbar dl,
+  .rule-summary > div:first-child {
+    flex: 1 1 16rem;
+    min-inline-size: 0;
+  }
+  .rule-row,
+  .rule-empty {
+    min-inline-size: 0;
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--ui-border);
+  }
+  .drag-target {
+    background: var(--ui-accent-surface);
+    box-shadow: inset 0 2px var(--ui-primary);
+  }
+  .rule-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--ui-text-muted);
+    font-size: 0.8125rem;
+  }
+  .rule-status::before {
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+  }
+  .rule-status.active-rule::before {
+    background: var(--ui-positive);
+  }
+  .rule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .drag-handle {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 2rem;
+    color: var(--ui-text-muted);
+    cursor: grab;
+  }
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+  .rule-fields {
+    margin-block-start: 0.875rem;
+    padding-block-start: 0.875rem;
+    border-block-start: 1px solid var(--ui-border);
+  }
+  .condition-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 0.625rem;
+    padding-block-end: 0.75rem;
+    border-block-end: 1px solid var(--ui-border);
+  }
+  .condition-fields.language-condition {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  }
+  @media (max-width: 860px) {
+    .condition-fields.language-condition {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .condition-fields.language-condition button {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 630px) {
+    .condition-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .condition-fields button {
+      justify-self: start;
+    }
+  }
+  @media (max-width: 450px) {
+    .condition-fields,
+    .condition-fields.language-condition {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

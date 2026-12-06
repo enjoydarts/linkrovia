@@ -11,12 +11,12 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{m.title}</h1>
     <p class="text-muted">{m.intro}</p>
   </header>
-  <section class="context-panel section" aria-labelledby="guardian-traffic">
+  <section class="workspace-section section" aria-labelledby="guardian-traffic">
     <h2 id="guardian-traffic">{m.traffic}</h2>
     <p class="text-muted">{ai.intro}</p>
     {#if data.traffic.status === 'unavailable'}<p>{ai.unavailable}</p>
@@ -56,7 +56,7 @@
     <a class="text-link" href="/admin/analytics/insights">{ai.title} →</a>
   </section>
   {#if !data.demoGuest}<section
-      class="context-panel section"
+      class="workspace-section section"
       aria-labelledby="guardian-check"
     >
       <h2 id="guardian-check">{m.checkTitle}</h2>
@@ -111,11 +111,7 @@
 <style>
   .section {
     display: grid;
-    gap: 0.8rem;
-    margin-bottom: 1rem;
-  }
-  h2 {
-    font-size: 1.15rem;
+    gap: 0.65rem;
   }
   h3 {
     font-size: 1rem;
@@ -128,14 +124,14 @@
   .periods {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    max-inline-size: 40rem;
+    gap: 1rem;
+    border-block: 1px solid var(--ui-border);
+    padding-block: 0.7rem;
   }
   .periods div {
     display: grid;
     gap: 0.25rem;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-sm);
-    padding: 0.8rem;
   }
   .periods span,
   small {
@@ -143,6 +139,7 @@
   }
   .periods strong {
     font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
   }
   .check-form {
     display: grid;
@@ -164,7 +161,7 @@
     margin: 0;
     padding-inline-start: 1.5rem;
   }
-  @media (max-width: 480px) {
+  @media (max-width: 360px) {
     .periods {
       grid-template-columns: 1fr;
     }

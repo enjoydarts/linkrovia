@@ -36,3 +36,11 @@
       .title}
   </a>
 </nav>
+
+<style>
+  .workspace-intro {
+    border-block-end: 0;
+    padding-block-end: 0;
+    margin-block-end: 0.625rem;
+  }
+</style>

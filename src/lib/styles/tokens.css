@@ -62,3 +62,28 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
+
+:root:has(.admin-shell, .auth-main) {
+  --ui-background: light-dark(#fff, #141719);
+  --ui-surface: light-dark(#fff, #171b1d);
+  --ui-surface-raised: light-dark(#f4f7f5, #202724);
+  --ui-text: light-dark(#18211f, #edf2f0);
+  --ui-text-muted: light-dark(#53615d, #aab7b2);
+  --ui-border: light-dark(#e1e7e3, #333b38);
+  --ui-control-border: light-dark(#72847b, #71847a);
+  --ui-primary: light-dark(
+    color-mix(in srgb, var(--brand-route) 80%, var(--brand-ink)),
+    color-mix(in srgb, var(--brand-signal) 62%, #fff)
+  );
+  --ui-primary-hover: light-dark(#115949, #a6e6d5);
+  --ui-on-primary: light-dark(#fff, #10241c);
+  --ui-link: light-dark(var(--brand-route), #93dcc5);
+  --ui-focus: light-dark(#086452, #93dcc5);
+  --ui-positive: light-dark(#0e614f, #84d8bd);
+  --ui-accent-surface: light-dark(#e9f2ed, #26352f);
+  --ui-shadow: 0 8px 20px light-dark(rgb(24 33 31 / 8%), rgb(0 0 0 / 24%));
+  --ui-shadow-raised: var(--ui-shadow);
+  --ui-radius-sm: 6px;
+  --ui-radius-md: 8px;
+  --ui-radius-lg: 12px;
+}

@@ -117,12 +117,16 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
       fullPage: true,
     });
     await page.setViewportSize({ width: 1280, height: 720 });
+    const manage = page.getByRole('button', { name: 'Manage', exact: true });
+    await manage.click();
     const aiMenu = page
-      .locator('aside')
+      .locator('#admin-manage')
       .getByRole('link', { name: 'AI settings', exact: true });
     await aiMenu.click();
     await expect(page).toHaveURL('/admin/settings/ai');
+    await manage.click();
     await expect(aiMenu).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
     await expect(
       page.getByRole('heading', { name: 'AI settings', exact: true }),
     ).toBeVisible();
@@ -208,8 +212,9 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     await expect(
       page.getByRole('button', { name: 'Save settings' }),
     ).toBeEnabled();
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
     await page
-      .locator('aside')
+      .locator('#admin-manage')
       .getByRole('link', { name: 'Guardian', exact: true })
       .click();
     await expect(page).toHaveURL('/admin/guardian');
@@ -511,7 +516,7 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
         .click();
       await expect(page).toHaveURL('/admin/analytics/conversions');
       await expect(
-        page.locator('.sidebar a[href="/admin/analytics"]'),
+        page.locator('.workspace-nav a[href="/admin/analytics"]'),
       ).toHaveAttribute('aria-current', 'location');
       await expect(
         reportTabs.getByRole('link', { name: 'Conversions', exact: true }),
@@ -570,16 +575,16 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
         '/admin/analytics/conversions?saved=created',
       );
       await page.goto(`${linkPage}/conversions`);
-      const sharedCard = page.locator('.goal-list .card').filter({
+      const sharedGoal = page.locator('.goal-list .goal').filter({
         has: page.getByRole('heading', {
           name: 'Shared purchase',
           exact: true,
         }),
       });
       await expect(
-        sharedCard.getByRole('link', { name: 'All links' }),
+        sharedGoal.getByRole('link', { name: 'All links' }),
       ).toHaveAttribute('href', '/admin/analytics/conversions');
-      await expect(sharedCard.locator('form')).toHaveCount(0);
+      await expect(sharedGoal.locator('form')).toHaveCount(0);
       await page.goto(linkPage, { waitUntil: 'networkidle' });
     });
 
@@ -631,19 +636,47 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     };
     await expectSingleRow();
     await toolbar.getByRole('searchbox').fill('fixture link');
-    await expect(toolbar.getByLabel('Sort by')).toBeHidden();
+    await expect(
+      toolbar.getByRole('combobox', { name: 'Sort by', exact: true }),
+    ).toBeHidden();
     await toolbar.locator('label[for="list-filters-toggle"]').click();
-    await toolbar.getByLabel('Sort by').selectOption('created_asc');
+    await toolbar
+      .getByRole('combobox', { name: 'Sort by', exact: true })
+      .selectOption('created_asc');
     await toolbar.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/links\?q=fixture\+link/);
     expect(new URL(page.url()).searchParams.get('sort')).toBe('created_asc');
-    await expect(toolbar.getByLabel('Sort by')).toHaveValue('created_asc');
+    await expect(
+      toolbar.getByRole('combobox', { name: 'Sort by', exact: true }),
+    ).toHaveValue('created_asc');
+    const appliedFilters = toolbar.getByRole('list', {
+      name: 'Filter',
+      exact: true,
+    });
+    await expect(appliedFilters).toContainText('fixture link');
+    await expect(appliedFilters).toContainText('Oldest first');
     await expectSingleRow();
+    const listAccessibility = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(listAccessibility.violations).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('links-desktop.png') });
-    const row = page.getByRole('listitem').filter({
+    const linkTable = page.getByRole('table', { name: 'Links' });
+    await expect(
+      linkTable.getByRole('columnheader', { name: 'Slug' }),
+    ).toBeVisible();
+    const row = linkTable.getByRole('row').filter({
       has: page.getByRole('link', { name: 'A fixture link', exact: true }),
     });
+    await expect(row.locator('.slug-cell code')).toHaveText('ci-link');
     await expect(row).toHaveCount(1);
+    await expect(row.getByRole('link').first()).toHaveAttribute(
+      'href',
+      new URL('/ci-link', page.url()).href,
+    );
+    await expect(
+      row.getByRole('link', { name: 'A fixture link', exact: true }),
+    ).toHaveAttribute('href', /\/admin\/links\/[^/]+$/);
     for (const url of [
       new URL('/ci-link', page.url()).href,
       'https://example.org/path?fixed=1#target',
@@ -668,6 +701,11 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
       'href',
       'https://example.org/path?fixed=1#target',
     );
+    await page.goBack();
+    await appliedFilters.getByRole('link', { name: /Oldest first/ }).click();
+    await expect(page).toHaveURL(/\/admin\/links\?q=fixture\+link$/);
+    await expect(appliedFilters).toContainText('fixture link');
+    await expect(appliedFilters).not.toContainText('Oldest first');
   });
 
   await test.step('queue a missing click day as the owner', async () => {
@@ -746,8 +784,9 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     } finally {
       await withoutJs.close();
     }
+    await page.getByRole('button', { name: 'Manage', exact: true }).click();
     await page
-      .locator('.sidebar')
+      .locator('#admin-manage')
       .getByRole('link', { name: 'CSV import', exact: true })
       .click();
     await expect(page).toHaveURL('/admin/import');
@@ -1280,7 +1319,7 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('body')).toHaveCSS(
       'background-color',
-      'rgb(11, 18, 32)',
+      'rgb(20, 23, 25)',
     );
 
     if (!cookie) throw new Error('Missing authenticated session');
@@ -1335,7 +1374,16 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
       expect(
         Math.max(...compactInputs) - Math.min(...compactInputs),
       ).toBeLessThan(4);
+      const mobileSlug = page
+        .locator('.slug-cell')
+        .filter({ hasText: 'ci-link' });
+      await expect(mobileSlug.getByText('Slug', { exact: true })).toBeVisible();
+      await expect(mobileSlug.locator('code')).toHaveText('ci-link');
       await page.screenshot({ path: testInfo.outputPath('links-mobile.png') });
+      const mobileListAccessibility = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(mobileListAccessibility.violations).toEqual([]);
       await filterToggle.click();
       await expect(
         page.getByRole('combobox', { name: 'Status', exact: true }),
@@ -1370,11 +1418,13 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     );
     await personal.locator('button[type=submit]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await page.locator('[popovertarget="admin-manage"]').click();
     await expect(
       page
-        .locator('.sidebar')
+        .locator('#admin-manage')
         .getByRole('link', { name: 'Paramètres', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
+    await page.keyboard.press('Escape');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
     await expect(personal.locator('[name=locale]')).toHaveValue('fr');
@@ -1471,6 +1521,7 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     }
     await personal.locator('[name=locale]').selectOption('en');
     await personal.locator('[name=timezone]').fill('');
+    await personal.locator('[name=timezone]').press('Escape');
     await personal.locator('button[type=submit]').click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 

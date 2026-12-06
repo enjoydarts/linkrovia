@@ -3,13 +3,15 @@ import { fixtureSetupToken } from '../fixtures/setup.mjs';
 
 async function signOut(page: Page) {
   await page.getByLabel('Account menu', { exact: true }).click();
+  const submit = page.getByRole('button', { name: 'Sign out', exact: true });
+  await expect(submit).toBeVisible({ timeout: 4000 });
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === '/logout' &&
         response.request().method() === 'POST',
     ),
-    page.locator('form[action="/logout"] button').click(),
+    submit.click(),
   ]);
   expect(
     response.status(),

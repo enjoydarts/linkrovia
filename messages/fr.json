@@ -505,6 +505,7 @@
     "domainConflict": "Ce domaine a déjà été ajouté."
   },
   "linkList": {
+    "actions": "Actions",
     "copy": "Copier l’URL courte",
     "copied": "URL courte copiée.",
     "copyError": "Sélectionnez et copiez l’URL courte manuellement.",
@@ -637,7 +638,7 @@
     "destination": "URL de destination",
     "title": "Titre",
     "domain": "Domaine",
-    "slug": "Chemin court",
+    "slug": "Slug",
     "slugHelp": "Laissez vide pour générer automatiquement.",
     "redirect": "Type de redirection",
     "enabled": "Activé",
@@ -701,6 +702,7 @@
     "manual": "Sélectionnez et copiez la configuration manuellement."
   },
   "navigation": {
+    "manage": "Gérer",
     "groups": {
       "workspace": "Espace de travail",
       "tools": "Outils de liens",

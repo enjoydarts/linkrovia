@@ -1,9 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
-import { extractOpenGraph } from './open-graph';
+import { extractOpenGraph, fetchDestinationFavicon } from './open-graph';
 
 const PORT = 8080;
 const IDLE_TIMEOUT_MS = 60_000;
 const STARTUP_TIMEOUT_MS = 16_000;
+const FAVICON_TIMEOUT_MS = 14_000;
 
 interface Env {
   PAGE_METADATA_CONTAINER: DurableObjectNamespace<PageMetadataContainer>;
@@ -17,16 +18,49 @@ export class PageMetadataContainer extends DurableObject<Env> {
   async fetch(request: Request): Promise<Response> {
     const container = this.ctx.container;
     if (!container) return new Response(null, { status: 503 });
+    const favicon = new URL(request.url).pathname === '/favicon';
+    const deadline = favicon
+      ? AbortSignal.timeout(FAVICON_TIMEOUT_MS)
+      : undefined;
 
     try {
       if (!this.ready || !container.running) {
         this.startup ??= this.startAndCheckHealth(container).finally(() => {
           this.startup = undefined;
         });
-        await this.startup;
+        if (deadline) {
+          const timeout = new Promise<void>((resolve) => {
+            deadline.addEventListener('abort', () => resolve(), { once: true });
+          });
+          await Promise.race([this.startup, timeout]);
+        } else {
+          await this.startup;
+        }
+      }
+      deadline?.throwIfAborted();
+
+      const port = container.getTcpPort(PORT);
+      if (favicon) {
+        if (
+          request.headers.get('Content-Type')?.split(';', 1)[0] !==
+          'application/json'
+        ) {
+          return new Response(null, { status: 415 });
+        }
+        return await fetchDestinationFavicon(request, (path, body) =>
+          port.fetch(
+            new Request(`http://container${path}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body,
+              redirect: 'manual',
+              signal: deadline,
+            }),
+          ),
+        );
       }
 
-      const response = await container.getTcpPort(PORT).fetch(
+      const response = await port.fetch(
         new Request('http://container/head', {
           method: 'POST',
           headers: {
@@ -96,7 +130,8 @@ export class PageMetadataContainer extends DurableObject<Env> {
 
 export default {
   fetch(request, env) {
-    if (new URL(request.url).pathname !== '/head')
+    const path = new URL(request.url).pathname;
+    if (path !== '/head' && path !== '/favicon')
       return new Response(null, { status: 404 });
     if (request.method !== 'POST') {
       return new Response(null, { status: 405, headers: { Allow: 'POST' } });

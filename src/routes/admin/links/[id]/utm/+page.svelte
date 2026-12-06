@@ -26,9 +26,11 @@
 </script>
 
 <svelte:head><title>{m.title} · {brand.name}</title></svelte:head>
-<section class="admin-section-stack">
-  <p class="text-sm text-muted">{m.help}</p>
-  <p class="text-sm text-muted">{m.safe}</p>
+<div class="admin-section-stack utm-page">
+  <div class="space-y-1 text-muted">
+    <p>{m.help}</p>
+    <p>{m.safe}</p>
+  </div>
   {#snippet destinationEditor(target: (typeof targets)[number])}
     {@const draft = form?.draft?.target === target.id ? form.draft : null}
     <summary>
@@ -43,7 +45,7 @@
     <form
       method="POST"
       aria-labelledby={`utm-destination-${target.id}`}
-      class="utm-fields space-y-4"
+      class="utm-fields"
     >
       <input type="hidden" name="csrfToken" value={data.csrfToken} />
       <input
@@ -113,7 +115,7 @@
     </form>
   {/snippet}
 
-  <div class="context-panel context-list destination-list">
+  <div class="destination-list">
     {#each targets as target (target.id)}
       {#if target.id === selectedTarget}
         <details name="utm-target" open>
@@ -126,24 +128,30 @@
       {/if}
     {/each}
   </div>
-</section>
+</div>
 
 <style>
+  .utm-page {
+    max-inline-size: 52rem;
+    font-size: 0.875rem;
+  }
   .destination-list {
-    overflow: clip;
+    border-block: 1px solid var(--ui-border);
   }
   .destination-list details + details {
-    border-top: 1px solid var(--ui-border);
+    border-block-start: 1px solid var(--ui-border);
   }
   summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    min-height: 3rem;
-    padding: 0.75rem 1rem;
+    min-block-size: 2.75rem;
+    padding-block: 0.75rem;
     cursor: pointer;
     list-style: none;
+  }
+  summary:hover {
     color: var(--ui-link);
   }
   summary::-webkit-details-marker {
@@ -151,6 +159,9 @@
   }
   summary :global(svg) {
     flex: none;
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(180deg);
   }
   .destination-summary {
     display: grid;
@@ -163,8 +174,10 @@
     font-size: 0.8rem;
   }
   .utm-fields {
-    padding: 1rem;
-    border-top: 1px solid var(--ui-border);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.5rem 1rem;
   }
   .utm-fields :global(.admin-control) {
     width: 100%;

@@ -58,6 +58,7 @@
   locale={data.locale}
   csrfToken={data.csrfToken}
   domains={data.domains}
+  faviconsAvailable={data.faviconsAvailable}
   link={data.link}
   timeZone={data.timeZone}
   formAction="?/create"
@@ -149,24 +150,31 @@
 
 <style>
   .suggestions {
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-md);
+    border-block: 1px solid var(--ui-border);
     min-width: 0;
   }
   summary {
     display: flex;
-    min-height: 2.9rem;
+    min-block-size: 2.75rem;
     align-items: center;
     justify-content: space-between;
-    gap: 0.55rem;
-    padding: 0.55rem 0.85rem;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
     list-style: none;
-    font-weight: 680;
+    font-weight: 650;
     cursor: pointer;
+  }
+  summary:hover {
     color: var(--ui-link);
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+  summary :global(svg) {
+    flex: none;
+  }
+  .suggestions[open] summary :global(svg) {
+    transform: rotate(180deg);
   }
   .suggestion-fields,
   .suggestion-preview {
@@ -175,14 +183,14 @@
     justify-items: start;
   }
   .suggestion-fields {
-    border-top: 1px solid var(--ui-border);
-    padding: 0.85rem;
+    padding-block: 0.375rem 0.875rem;
   }
   .suggestion-fields p {
     color: var(--ui-text-muted);
     font-size: 0.875rem;
   }
   .suggestion-fields a {
+    color: var(--ui-link);
     text-decoration: underline;
   }
   textarea {

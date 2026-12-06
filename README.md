@@ -36,12 +36,12 @@ Linkrovia pairs passkey-based administration with a dashboard rule simulator and
 
 ## Screenshots
 
-![Links workspace with search, short URLs, tags, and status](docs/screenshots/links.webp)
+![Links workspace with top navigation, search, and separate columns for short URLs, slugs, destinations, and status](docs/screenshots/links.webp)
 
 <details>
 <summary>Open the full screenshot tour</summary>
 
-Screenshots show the current `main` branch with example data. Select a thumbnail to open it at full size.
+Screenshots show Linkrovia 1.3.0 with fictional data. Select a thumbnail to open it at full size.
 
 <a href="docs/screenshots/setup.webp"><img src="docs/screenshots/setup.webp" width="48%" alt="Setup wizard for the owner account" /></a>
 <a href="docs/screenshots/domains.webp"><img src="docs/screenshots/domains.webp" width="48%" alt="Domains page with an active short-link hostname and connection drafts" /></a>

@@ -505,6 +505,7 @@
     "domainConflict": "此網域已新增。"
   },
   "linkList": {
+    "actions": "操作",
     "copy": "複製短網址",
     "copied": "短網址已複製。",
     "copyError": "請選取短網址並手動複製。",
@@ -637,7 +638,7 @@
     "destination": "目標網址",
     "title": "標題",
     "domain": "網域",
-    "slug": "短路徑",
+    "slug": "短連結路徑",
     "slugHelp": "留空將自動產生。",
     "redirect": "重新導向類型",
     "enabled": "啟用",
@@ -701,6 +702,7 @@
     "manual": "請選取設定文字並手動複製。"
   },
   "navigation": {
+    "manage": "管理",
     "groups": {
       "workspace": "工作區",
       "tools": "連結工具",

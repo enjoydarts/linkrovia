@@ -107,158 +107,88 @@
 </script>
 
 <svelte:head><title>{m.settings} · {brand.name}</title></svelte:head>
-<div class="admin-page">
+<div class="workspace-page">
   <header class="context-header">
     <h1>{m.settings}</h1>
     {#if data.demoGuest}<DemoSettingsNotice locale={data.locale} />{/if}
   </header>
-  <div class="admin-section-stack">
-    <form
-      id="personal-preferences"
-      aria-labelledby="personal-preferences-heading"
-      method="POST"
-      action="?/personal"
-      class="context-panel scroll-mt-24 space-y-5"
-    >
-      <input type="hidden" name="csrfToken" value={data.csrfToken} />
-      <div class="admin-section-header">
-        <h2 id="personal-preferences-heading">
-          {settingsGroups.personal}
-        </h2>
-        <p class="text-sm text-muted">{m.intro}</p>
-      </div>
-      <p class="text-sm text-muted">{m.effective}: {data.timeZone}</p>
-      <div class="space-y-2">
-        <label for="locale" class="block font-medium">
-          {m.language}
-        </label><select
-          disabled={data.demoGuest}
-          id="locale"
-          name="locale"
-          class="admin-control w-full"
-        >
-          {#each locales as locale (locale)}<option
-              value={locale}
-              lang={locale}
-              selected={locale === data.locale}
-            >
-              {localeNames[locale]}
-            </option>{/each}
-        </select>
-      </div>
-      <div class="space-y-2">
-        <label for="timezone" class="block font-medium">
-          {m.userZone}
-        </label><TimeZoneInput
-          id="timezone"
-          name="timezone"
-          disabled={data.demoGuest}
-          zones={data.timeZones}
-          bind:value={userZone}
-          describedby="user-zone-help user-zone-example"
-        />
-        <p id="user-zone-help" class="text-sm text-muted">
-          {m.userHelp}
-        </p>
-        <p
-          id="user-zone-example"
-          class="text-sm text-muted tabular-nums"
-          aria-live="polite"
-        >
-          {zoneExamples(userZone || data.defaultZone).join(' · ')}
-        </p>
-      </div>
-      <div class="space-y-2">
-        <label for="theme" class="block font-medium">{m.appearance}</label>
-        <select
-          disabled={data.demoGuest}
-          id="theme"
-          name="theme"
-          class="admin-control w-full"
-        >
-          {#each themes as theme (theme)}
-            <option value={theme} selected={theme === data.theme}>
-              {m[`${theme}Theme`]}
-            </option>
-          {/each}
-        </select>
-      </div>
-      <div class="admin-form-footer">
-        {#if form?.section === 'personal'}
-          <p role="alert" class="text-negative">{m.invalid}</p>
-        {:else if data.saved === 'personal'}
-          <p role="status">{m.saved}</p>
-        {/if}
-        <button
-          disabled={data.demoGuest}
-          type="submit"
-          class="admin-button admin-button-primary"
-        >
-          {m.save}
-        </button>
-      </div>
-    </form>
-    {#if showOwnerSettings}<form
+  <div class="workspace-columns">
+    <div class="admin-section-stack">
+      <form
+        id="personal-preferences"
+        aria-labelledby="personal-preferences-heading"
         method="POST"
-        action="?/defaultZone"
-        aria-labelledby="instance-defaults-heading"
-        class="context-panel space-y-5"
+        action="?/personal"
+        class="workspace-section scroll-mt-24 space-y-4"
       >
         <input type="hidden" name="csrfToken" value={data.csrfToken} />
         <div class="admin-section-header">
-          <h2 id="instance-defaults-heading">{settingsGroups.defaults}</h2>
+          <h2 id="personal-preferences-heading">
+            {settingsGroups.personal}
+          </h2>
+          <p class="text-sm text-muted">{m.intro}</p>
         </div>
+        <p class="text-sm text-muted">{m.effective}: {data.timeZone}</p>
         <div class="space-y-2">
-          <label for="default-timezone" class="block font-medium">
-            {m.defaultZone}
-          </label><TimeZoneInput
-            id="default-timezone"
-            name="timezone"
+          <label for="locale" class="block font-medium">
+            {m.language}
+          </label><select
             disabled={data.demoGuest}
-            required
-            zones={data.timeZones}
-            bind:value={defaultZone}
-            describedby="default-zone-help default-zone-example"
-          />
-          <p id="default-zone-help" class="text-sm text-muted">
-            {m.defaultHelp}
-          </p>
-          <p
-            id="default-zone-example"
-            class="text-sm text-muted tabular-nums"
-            aria-live="polite"
-          >
-            {zoneExamples(defaultZone).join(' · ')}
-          </p>
-        </div>
-        <div class="space-y-2">
-          <label for="default-locale" class="block font-medium">
-            {m.defaultLanguage}
-          </label>
-          <select
-            disabled={data.demoGuest}
-            id="default-locale"
-            name="defaultLocale"
-            aria-describedby="default-locale-help"
+            id="locale"
+            name="locale"
             class="admin-control w-full"
           >
             {#each locales as locale (locale)}<option
                 value={locale}
                 lang={locale}
-                selected={locale === data.defaultLocale}
+                selected={locale === data.locale}
               >
                 {localeNames[locale]}
               </option>{/each}
           </select>
-          <p id="default-locale-help" class="text-sm text-muted">
-            {m.defaultLanguageHelp}
+        </div>
+        <div class="space-y-2">
+          <label for="timezone" class="block font-medium">
+            {m.userZone}
+          </label><TimeZoneInput
+            id="timezone"
+            name="timezone"
+            disabled={data.demoGuest}
+            zones={data.timeZones}
+            bind:value={userZone}
+            describedby="user-zone-help user-zone-example"
+          />
+          <p id="user-zone-help" class="text-sm text-muted">
+            {m.userHelp}
+          </p>
+          <p
+            id="user-zone-example"
+            class="text-sm text-muted tabular-nums"
+            aria-live="polite"
+          >
+            {zoneExamples(userZone || data.defaultZone).join(' · ')}
           </p>
         </div>
+        <div class="space-y-2">
+          <label for="theme" class="block font-medium">{m.appearance}</label>
+          <select
+            disabled={data.demoGuest}
+            id="theme"
+            name="theme"
+            class="admin-control w-full"
+          >
+            {#each themes as theme (theme)}
+              <option value={theme} selected={theme === data.theme}>
+                {m[`${theme}Theme`]}
+              </option>
+            {/each}
+          </select>
+        </div>
         <div class="admin-form-footer">
-          {#if form?.section === 'global'}
-            <p role="alert" class="text-negative">{m.invalidZone}</p>
-          {:else if data.saved === 'global'}
-            <p role="status">{m.globalSaved}</p>
+          {#if form?.section === 'personal'}
+            <p role="alert" class="text-negative">{m.invalid}</p>
+          {:else if data.saved === 'personal'}
+            <p role="status">{m.saved}</p>
           {/if}
           <button
             disabled={data.demoGuest}
@@ -268,8 +198,80 @@
             {m.save}
           </button>
         </div>
-      </form>{/if}
-    <nav class="context-panel admin-section-stack" aria-label={m.settings}>
+      </form>
+      {#if showOwnerSettings}<form
+          method="POST"
+          action="?/defaultZone"
+          aria-labelledby="instance-defaults-heading"
+          class="workspace-section space-y-4"
+        >
+          <input type="hidden" name="csrfToken" value={data.csrfToken} />
+          <div class="admin-section-header">
+            <h2 id="instance-defaults-heading">{settingsGroups.defaults}</h2>
+          </div>
+          <div class="space-y-2">
+            <label for="default-timezone" class="block font-medium">
+              {m.defaultZone}
+            </label><TimeZoneInput
+              id="default-timezone"
+              name="timezone"
+              disabled={data.demoGuest}
+              required
+              zones={data.timeZones}
+              bind:value={defaultZone}
+              describedby="default-zone-help default-zone-example"
+            />
+            <p id="default-zone-help" class="text-sm text-muted">
+              {m.defaultHelp}
+            </p>
+            <p
+              id="default-zone-example"
+              class="text-sm text-muted tabular-nums"
+              aria-live="polite"
+            >
+              {zoneExamples(defaultZone).join(' · ')}
+            </p>
+          </div>
+          <div class="space-y-2">
+            <label for="default-locale" class="block font-medium">
+              {m.defaultLanguage}
+            </label>
+            <select
+              disabled={data.demoGuest}
+              id="default-locale"
+              name="defaultLocale"
+              aria-describedby="default-locale-help"
+              class="admin-control w-full"
+            >
+              {#each locales as locale (locale)}<option
+                  value={locale}
+                  lang={locale}
+                  selected={locale === data.defaultLocale}
+                >
+                  {localeNames[locale]}
+                </option>{/each}
+            </select>
+            <p id="default-locale-help" class="text-sm text-muted">
+              {m.defaultLanguageHelp}
+            </p>
+          </div>
+          <div class="admin-form-footer">
+            {#if form?.section === 'global'}
+              <p role="alert" class="text-negative">{m.invalidZone}</p>
+            {:else if data.saved === 'global'}
+              <p role="status">{m.globalSaved}</p>
+            {/if}
+            <button
+              disabled={data.demoGuest}
+              type="submit"
+              class="admin-button admin-button-primary"
+            >
+              {m.save}
+            </button>
+          </div>
+        </form>{/if}
+    </div>
+    <nav class="workspace-section admin-section-stack" aria-label={m.settings}>
       {#each directories as directory (directory.label)}
         <section class="space-y-1" aria-label={directory.label}>
           <div class="admin-section-header">

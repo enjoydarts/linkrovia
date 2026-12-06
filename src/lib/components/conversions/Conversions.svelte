@@ -23,11 +23,15 @@
   let dateLabels = $derived(analyticsMessages(data.locale));
 </script>
 
-{#if data.saved}<p class="notice" role="status">{m.saved}</p>{/if}
-{#if form?.code}<p class="notice" role="alert">{m.error}</p>{/if}
-{#if !data.isOwner}<p class="notice">{m.readOnly}</p>{/if}
-<div class="admin-page">
-  <section class="context-panel" aria-labelledby="report">
+{#if data.saved}<p class="workspace-notice notice" role="status">
+    {m.saved}
+  </p>{/if}
+{#if form?.code}<p class="workspace-notice notice" role="alert">
+    {m.error}
+  </p>{/if}
+{#if !data.isOwner}<p class="workspace-notice notice">{m.readOnly}</p>{/if}
+<div class="workspace-page">
+  <section class="workspace-section" aria-labelledby="report">
     <h2 id="report">{m.report}</h2>
     <form method="GET" class="inline">
       <label>
@@ -108,11 +112,11 @@
       </div>{/if}
   </section>
   {#if data.isOwner}<section
-      class="context-panel"
+      class="workspace-section"
       aria-labelledby="create-goal"
     >
       <h2 id="create-goal">{m.create}</h2>
-      <form method="POST" action="?/create" class="card fields">
+      <form method="POST" action="?/create" class="fields">
         <input type="hidden" name="csrfToken" value={data.csrfToken} /><label>
           {m.name}<input
             class="admin-control"
@@ -154,11 +158,14 @@
         </button>
       </form>
     </section>{/if}
-  {#if data.goals.length}<section class="context-panel" aria-labelledby="goals">
+  {#if data.goals.length}<section
+      class="workspace-section"
+      aria-labelledby="goals"
+    >
       <h2 id="goals">{m.goal}</h2>
       <p class="muted">{goalHelp[data.locale]}</p>
       <div class="goal-list">
-        {#each data.goals as goal (goal.id)}<div class="card">
+        {#each data.goals as goal (goal.id)}<div class="goal">
             <h3>{goal.name}</h3>
             {#if data.isOwner && (!data.linkId || goal.linkId !== null)}<form
                 method="POST"
@@ -248,7 +255,7 @@
           </div>{/each}
       </div>
     </section>{/if}
-  <section class="context-panel" aria-labelledby="tracking">
+  <section class="workspace-section" aria-labelledby="tracking">
     <h2 id="tracking">{m.tracking}</h2>
     <p>{m.trackingHelp}</p>
     {#if !data.linkId && data.links.length}<form method="GET" class="inline">
@@ -275,7 +282,6 @@
       {#if data.isOwner && data.tracking.eligible}<form
           method="POST"
           action="?/tracking"
-          class="card"
         >
           <input type="hidden" name="csrfToken" value={data.csrfToken} />
           <label class="check">
@@ -293,7 +299,7 @@
           </button>
         </form>{/if}{/if}
   </section>
-  <section class="context-panel" aria-labelledby="integration">
+  <section class="workspace-section" aria-labelledby="integration">
     <h2 id="integration">{m.integration}</h2>
     <p>{m.integrationHelp}</p>
     <p>{manageHelp[data.locale]}</p>
@@ -302,14 +308,11 @@
 
 <style>
   h2 {
-    font-size: 1.15rem;
-    letter-spacing: -0.025em;
-    font-weight: 650;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.65rem;
   }
   h3 {
+    margin-bottom: 0.65rem;
     font-weight: 650;
-    margin-bottom: 0.75rem;
   }
   p {
     margin: 0.5rem 0;
@@ -318,19 +321,15 @@
     color: var(--ui-text-muted);
     font-size: 0.9rem;
   }
-  .notice,
-  .card {
-    padding: 1rem;
-    border: 1px solid var(--ui-border);
-    border-radius: var(--ui-radius-sm);
-    background: var(--ui-background);
-  }
   .notice {
     margin: 1rem 0;
   }
-  .goal-list {
-    display: grid;
-    gap: 1rem;
+  .goal {
+    border-block-start: 1px solid var(--ui-border);
+    padding-block: 0.875rem;
+  }
+  .goal:last-child {
+    padding-block-end: 0;
   }
   .fields {
     display: flex;
@@ -340,6 +339,8 @@
   }
   label {
     display: grid;
+    min-inline-size: 0;
+    max-inline-size: 100%;
     gap: 0.3rem;
     font-size: 0.9rem;
     font-weight: 600;
@@ -366,13 +367,12 @@
   table {
     border-collapse: collapse;
     width: 100%;
-    background: var(--ui-surface);
   }
   th,
   td {
     border-bottom: 1px solid var(--ui-border);
     text-align: left;
-    padding: 0.7rem;
+    padding: 0.5rem 0.625rem;
   }
   th {
     font-weight: 600;
@@ -380,10 +380,10 @@
   button:focus-visible,
   input:focus-visible,
   select:focus-visible {
-    outline: 3px solid var(--brand-signal);
+    outline: 2px solid var(--ui-focus);
     outline-offset: 2px;
   }
-  @media (max-width: 600px) {
+  @media (max-width: 640px) {
     .fields label:not(.check) {
       flex: 1 1 140px;
     }
