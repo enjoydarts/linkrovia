@@ -46,7 +46,11 @@ MCP uses stateless Streamable HTTP. Every request carries a bearer API key. Gran
 
 ## Destination Screenshots
 
-In **Settings → Destination Screenshots**, the owner can enable capture after connecting the optional Browser Run, private R2 and Queue resources, and set daily and monthly attempt limits. Use **Check setup** under **Setup and troubleshooting** for an optional check of bucket and Queue connectivity. The result updates automatically without taking a screenshot. Test a single eligible link before deciding whether to turn on auto-capture. Use the Cloudflare dashboard for Queue and dead-letter activity and account billing. [Optional deployment profile](deployment.md#destination-screenshots-optional-profile)
+In **Settings → Destination Screenshots**, the owner can enable capture after connecting the optional Browser Run, private R2 and Queue resources, and set daily and monthly attempt limits. Use **Check setup** under **Setup and troubleshooting** for an optional check of bucket and Queue connectivity. The result updates automatically without taking a screenshot. Use the Cloudflare dashboard for Queue activity and account billing. [Optional deployment profile](deployment.md#destination-screenshots-optional-profile)
+
+Open an eligible saved link and select **Generate screenshot**. Select the image to enlarge it or choose **Retake** to update it. Automatic capture and link-list thumbnails are separate settings.
+
+![The destination preview on a saved link with Retake and Delete screenshot actions](screenshots/destination-screenshots-preview.webp)
 
 When capture is available, it targets the saved default destination for an eligible link. The image records one point in time and gives no assurance about the link's safety, freshness or availability. Disabling capture stops dispatch and publication and hides current images. Setting either attempt limit to zero stops new attempts. In **Operations health**, look for the age of pending jobs, recent failures and the last cleanup time. The existing half-hour schedule handles bounded retry and cleanup. A delivery outage can delay work until a later scheduled run.
 

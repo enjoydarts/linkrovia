@@ -53,10 +53,17 @@ Linkrovia and [Sink](https://github.com/miantiao-me/Sink) are self-hosted URL sh
 
 ![Links workspace with top navigation, search, and separate columns for short URLs, slugs, destinations, and status](docs/screenshots/links.webp)
 
+### Destination Screenshots
+
+Capture the default destination of an eligible saved link and review the image privately. These examples show the owner settings and a saved link preview. [Set up Destination Screenshots](docs/deployment.md#destination-screenshots-optional-profile)
+
+<a href="docs/screenshots/destination-screenshots-settings.webp"><img src="docs/screenshots/destination-screenshots-settings.webp" width="38%" alt="Owner settings for enabling destination screenshots and setting daily and monthly limits" /></a>
+<a href="docs/screenshots/destination-screenshots-preview.webp"><img src="docs/screenshots/destination-screenshots-preview.webp" width="58%" alt="The screenshot of a saved link's destination with its capture time and Retake button" /></a>
+
 <details>
 <summary>Open the full screenshot tour</summary>
 
-Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destination icons. Select a thumbnail to open it at full size.
+The tour uses sample data and illustrative destination icons. Select a thumbnail to open it at full size.
 
 <a href="docs/screenshots/setup.webp"><img src="docs/screenshots/setup.webp" width="48%" alt="Setup wizard for the owner account" /></a>
 <a href="docs/screenshots/domains.webp"><img src="docs/screenshots/domains.webp" width="48%" alt="Domains page with an active short-link hostname and connection drafts" /></a>
@@ -78,11 +85,10 @@ Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destinatio
 ## Features
 
 - **Manage and share links.** Pick an automatic or custom slug, add short-link hostnames, apply UTM templates, and share QR codes. Set a schedule, password, or single redemption when a link needs it. [Domain guide](docs/domains.md)
+- **Preview saved destinations.** Owners can enable optional screenshots, capture a link's default destination on demand, and view the image in the link details. The setup may require Workers Paid depending on usage. [Setup guide](docs/deployment.md#destination-screenshots-optional-profile)
 - **Review performance and link health.** Explore click trends and breakdowns for your instance or individual links, export CSV reports, and compare two completed weeks in Insights. Guardian checks saved redirect chains and public DNS. [Analytics guide](docs/analytics.md)
 - **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Link suggestions can use a public HTTPS page’s title and description when page information retrieval is enabled. [AI settings](docs/analytics.md#enable-ai-assistance)
 - **Operate and integrate.** Import links from CSV, export portable configuration backups, and use scoped API keys for REST or MCP. The dashboard supports 10 languages, light and dark themes, and user-selectable time zones. [Operations guide](docs/operations.md) · [MCP client setup](docs/mcp.md)
-
-Owners can enable Destination Screenshots for saved default destinations by connecting Browser Run, private R2, and Queues. The optional profile may require Workers Paid depending on usage. The standard installation uses the existing destination icons and requires no screenshot resources. [Destination Screenshots deployment](docs/deployment.md#destination-screenshots-optional-profile)
 
 ## Cloudflare plans and costs
 
