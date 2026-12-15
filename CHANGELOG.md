@@ -2,9 +2,11 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
-## Unreleased
+## v1.5.1 - 2026-12-15
 
-- Enable Destination Screenshots with Browser Run Quick Actions when the optional Browser Run, R2, and Queue bindings are configured and the owner turns capture on. [Setup guide](docs/deployment.md#destination-screenshots-optional-profile)
+- Enable Destination Screenshots with Browser Run Quick Actions when the optional Browser Run, R2, and Queue bindings are configured and the owner turns capture on. The settings page explains when Workers Paid may be needed. [Setup guide](docs/deployment.md#destination-screenshots-optional-profile)
+
+This release adds no D1 migrations. Deployments upgrading from before v1.5.0 apply the existing additive screenshot migration. [Upgrade guide](docs/upgrading.md)
 
 ## v1.5.0 - 2026-12-15
 
