@@ -158,7 +158,7 @@ it('serves only the current version, hides it immediately on disable, and does n
   ).toBe(objectKey);
 });
 
-it('saves owner preferences with an audit event and refuses enablement without a verified provider', async () => {
+it('saves owner preferences with an audit event and refuses enablement without screenshot resources', async () => {
   const db = platform.env.DB;
   await db.batch([
     db.prepare("DELETE FROM app_settings WHERE key = 'screenshots'"),

@@ -309,9 +309,6 @@
   {:else}
     <p class="empty-message">{m.unavailable}</p>
   {/if}
-  {#if view?.errorCode === 'security_verification_required'}
-    <p class="security-gate">{m.securityGate}</p>
-  {/if}
   {#if pollExpired && busy}<p class="status-message" role="status">
       {m.pollingEnded}
     </p>{/if}
@@ -340,8 +337,7 @@
   .capture-meta,
   .static-note,
   .empty-message,
-  .status-message,
-  .security-gate {
+  .status-message {
     color: var(--ui-text-muted);
     font-size: 0.8rem;
   }
@@ -393,11 +389,6 @@
   .request-error {
     color: var(--ui-negative);
     font-size: 0.875rem;
-  }
-  .security-gate {
-    padding: 0.75rem;
-    border-inline-start: 3px solid var(--ui-negative);
-    background: var(--ui-negative-surface);
   }
   @media (max-width: 520px) {
     .section-heading {

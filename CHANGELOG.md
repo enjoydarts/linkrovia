@@ -2,6 +2,10 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
+## Unreleased
+
+- Enable Destination Screenshots with Browser Run Quick Actions when the optional Browser Run, R2, and Queue bindings are configured and the owner turns capture on. [Setup guide](docs/deployment.md#destination-screenshots-optional-profile)
+
 ## v1.5.0 - 2026-12-15
 
 - Expand scoped REST and MCP operations for redirect rules, link health, QR codes, UTM settings, and conversion tracking. See the [REST API guide](docs/api.md) and [MCP guide](docs/mcp.md).

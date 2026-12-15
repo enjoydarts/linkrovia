@@ -425,12 +425,12 @@ export async function consumeScreenshotJob(
     const [stopped] = await env.DB.batch([
       env.DB.prepare(
         `UPDATE screenshot_jobs SET status = 'failed', completed_at = ?, updated_at = ?,
-         last_error_code = 'security_verification_required', lease_token = NULL, lease_expires_at = NULL
+         last_error_code = 'missing_binding', lease_token = NULL, lease_expires_at = NULL
          WHERE id = ? AND status = ? AND (status <> 'running' OR lease_expires_at <= ?)`,
       ).bind(now, now, job.id, job.status, now),
       env.DB.prepare(
         `UPDATE link_screenshots SET status = CASE WHEN object_key IS NULL THEN 'blocked' ELSE 'ready' END,
-         current_job_id = NULL, last_error_code = 'security_verification_required', updated_at = ?
+         current_job_id = NULL, last_error_code = 'missing_binding', updated_at = ?
          WHERE link_id = ? AND current_job_id = ? AND generation_id = ? AND changes() = 1`,
       ).bind(now, job.link_id, job.id, job.generation_id),
       env.DB.prepare(
@@ -438,11 +438,11 @@ export async function consumeScreenshotJob(
          elapsed_seconds = MAX(0, ? - started_at)
          WHERE id = ? AND status = 'reserved' AND EXISTS (
            SELECT 1 FROM screenshot_jobs WHERE id = ? AND status = 'failed'
-             AND last_error_code = 'security_verification_required')`,
+             AND last_error_code = 'missing_binding')`,
       ).bind(now, now, job.lease_token, job.id),
     ]);
     return stopped.meta.changes === 1
-      ? ({ state: 'blocked', error: 'security_verification_required' } as const)
+      ? ({ state: 'blocked', error: 'missing_binding' } as const)
       : ({ state: 'duplicate' } as const);
   }
   if (job.attempt_count >= 3) return { state: 'ignored' } as const;

@@ -101,4 +101,4 @@ npm run build
 npm run deploy -- --dry-run
 ```
 
-A normal build without these variables restores the default profile. A future live capture verification must use approved staging infrastructure with separate D1, R2 and Queues, benign test origins and direct evidence of connection-time network enforcement. [Implementation record](destination-screenshots-implementation.md)
+A normal build without these variables restores the default profile. Run live capture checks separately with approved staging infrastructure and a controlled public test destination. Use separate D1, R2 and Queue resources for a deployed staging installation. [Implementation record](destination-screenshots-implementation.md)

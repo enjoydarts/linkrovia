@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screenshotProfile } from '../../scripts/screenshot-profile.mjs';
 import {
   screenshotProvider,
@@ -19,13 +19,27 @@ const link = {
   expires_at: null,
   deleted_at: null,
 };
-const hosts = new Set(['short.example.com', 'admin.example.com']);
+const hosts = new Set([
+  'short.example.com',
+  'admin.example.com',
+  'app.account.workers.dev',
+]);
 const now = 1_800_000_000;
 
 it('preserves path semantics and hashes the policy-versioned target', async () => {
   const target = screenshotTarget(link, now, hosts);
   expect(target.url?.href).toBe(link.destination_url);
   expect(await screenshotTargetHash(target.url!)).toMatch(/^[a-f0-9]{64}$/);
+});
+
+it('allows an unrelated public workers.dev destination', () => {
+  const target = screenshotTarget(
+    { ...link, destination_url: 'https://other-project.workers.dev/' },
+    now,
+    hosts,
+  );
+  expect(target.error).toBeUndefined();
+  expect(target.url?.hostname).toBe('other-project.workers.dev');
 });
 
 it.each([
@@ -95,19 +109,39 @@ describe('optional infrastructure', () => {
     ).toThrow();
     expect(screenshotProfile(env)?.queue).toBe(env.LINKROVIA_SCREENSHOTS_QUEUE);
   });
-  it('keeps the provider unavailable even when bindings exist', () => {
+  it('uses Browser Run with bounded viewport screenshot options', async () => {
+    const quickAction = vi.fn(async () => new Response('jpeg'));
     const bindings = {
-      SCREENSHOT_BROWSER: {
-        quickAction: () => {
-          throw new Error('unexpected browser call');
-        },
-      } as unknown as BrowserRun,
+      SCREENSHOT_BROWSER: { quickAction } as unknown as BrowserRun,
       SCREENSHOTS: {} as R2Bucket,
       SCREENSHOT_QUEUE: {} as Queue<{ jobId: string }>,
     };
-    expect(screenshotReadiness(bindings).state).toBe(
-      'security_verification_required',
+    const provider = screenshotProvider(bindings);
+    expect(provider).toBeDefined();
+    const response = await provider!.capture(
+      'https://example.com/',
+      new AbortController().signal,
     );
-    expect(screenshotProvider(bindings)).toBeUndefined();
+    expect(response.status).toBe(200);
+    expect(quickAction).toHaveBeenCalledWith('screenshot', {
+      url: 'https://example.com/',
+      viewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
+      gotoOptions: { waitUntil: 'domcontentloaded', timeout: 15_000 },
+      waitForTimeout: 1_000,
+      actionTimeout: 25_000,
+      cacheTTL: 0,
+      screenshotOptions: { type: 'jpeg', quality: 75, fullPage: false },
+    });
+    expect(screenshotReadiness(bindings).state).toBe('ready');
+  });
+
+  it('reports unavailable when an infrastructure binding is missing or unusable', () => {
+    expect(
+      screenshotReadiness({
+        SCREENSHOT_BROWSER: {} as BrowserRun,
+        SCREENSHOTS: {} as R2Bucket,
+        SCREENSHOT_QUEUE: {} as Queue<{ jobId: string }>,
+      }).state,
+    ).toBe('not_configured');
   });
 });

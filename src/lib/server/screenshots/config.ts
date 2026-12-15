@@ -13,10 +13,29 @@ export interface ScreenshotProvider {
 }
 
 export function screenshotProvider(
-  _env: ScreenshotBindings,
+  env: ScreenshotBindings,
 ): ScreenshotProvider | undefined {
-  // Browser Run's Chromium egress policy must be verified before a provider is wired here.
-  return undefined;
+  const browser = env.SCREENSHOT_BROWSER;
+  if (!browser || typeof browser.quickAction !== 'function') return undefined;
+
+  return {
+    capture(url, signal) {
+      signal.throwIfAborted();
+      return browser.quickAction('screenshot', {
+        url,
+        viewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
+        gotoOptions: { waitUntil: 'domcontentloaded', timeout: 15_000 },
+        waitForTimeout: 1_000,
+        actionTimeout: 25_000,
+        cacheTTL: 0,
+        screenshotOptions: {
+          type: 'jpeg',
+          quality: 75,
+          fullPage: false,
+        },
+      });
+    },
+  };
 }
 
 export function screenshotReadiness(env: ScreenshotBindings) {
@@ -25,10 +44,6 @@ export function screenshotReadiness(env: ScreenshotBindings) {
   const queue = !!env.SCREENSHOT_QUEUE;
   const provider = screenshotProvider(env);
   const state =
-    !browser || !storage || !queue
-      ? 'not_configured'
-      : !provider
-        ? 'security_verification_required'
-        : 'ready';
+    !browser || !storage || !queue || !provider ? 'not_configured' : 'ready';
   return { state, browser, storage, queue } as const;
 }

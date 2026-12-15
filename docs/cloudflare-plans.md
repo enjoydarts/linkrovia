@@ -26,7 +26,7 @@ Page information retrieval runs in the existing Worker and is covered by the acc
 
 ## Optional Destination Screenshots costs
 
-The standard installation needs none of the screenshot resources. The optional profile may require Workers Paid if capture volume or recovery work exceeds the Free allowances. The enable control displays this before the owner saves the setting. Live Browser Run capture is currently blocked by the network verification gate.
+The standard installation needs none of the screenshot resources. The optional profile may require Workers Paid if capture volume or recovery work exceeds the Free allowances. The enable control displays this before the owner saves the setting.
 
 - **Browser Run.** Workers Free includes 10 browser minutes per day. Workers Paid includes 10 browser hours per month, then $0.09 per extra hour. Browser Sessions also have a concurrent browser allowance and can incur concurrency charges. [Browser Run pricing](https://developers.cloudflare.com/browser-run/pricing/)
 - **Queues.** Workers Free includes 10,000 operations per day with 24-hour message retention. Workers Paid includes 1 million operations per month, then $0.40 per million. A small message typically costs three operations for write, read and delete. Retries add operations. [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/)

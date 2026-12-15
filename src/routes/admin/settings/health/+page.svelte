@@ -31,7 +31,6 @@
     }),
   );
   function screenshotHealthLabel(state: string) {
-    if (state === 'security_verification_required') return 'securityRequired';
     if (state === 'not_configured') return 'notConfigured';
     return 'ready';
   }

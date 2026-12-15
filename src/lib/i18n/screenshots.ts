@@ -29,8 +29,6 @@ const en = {
   feature_disabled: 'Screenshots are disabled in settings.',
   not_configured:
     'Add the optional screenshot resources in Cloudflare to continue.',
-  security_verification_required:
-    'Screenshots are unavailable until browser network safety can be verified.',
   unsupported_target:
     'This destination does not meet the screenshot URL requirements.',
   private_network: 'This destination cannot be captured safely.',
@@ -47,8 +45,6 @@ const en = {
   output_too_large: 'The screenshot exceeded the allowed file size.',
   timeout: 'The destination took too long to load.',
   missing_binding: 'The optional screenshot resources are incomplete.',
-  unsafe_provider:
-    'The screenshot provider has not passed its network safety checks.',
   unavailable: 'Screenshot status is temporarily unavailable.',
   requestFailed: 'The screenshot request failed.',
   confirmDelete: 'Delete the stored screenshot?',
@@ -58,7 +54,6 @@ const en = {
     'Capture and privately review a snapshot of a saved link destination.',
   ready: 'Ready',
   notConfigured: 'Not configured',
-  securityRequired: 'Security verification required',
   disabled: 'Disabled',
   enabled: 'Enable screenshots',
   paidNotice:
@@ -92,8 +87,6 @@ const en = {
     'Setup message sent. A queue consumer check will appear if the worker receives it.',
   testIncomplete:
     'R2 or Queue is not configured. Add both resources, then redeploy and try again.',
-  testSecurity:
-    'The queue is configured, but browser network safety is still unverified. No screenshot was taken.',
   testSentResult: 'The setup test message was sent.',
   testUnavailable:
     'Could not send the setup message. Check the Queue binding and retry.',
@@ -114,8 +107,6 @@ const en = {
   consumerPending: 'Waiting for consumer confirmation',
   consumerUnknown: 'Not tested',
   quotaRetained: 'Usage history is retained when images are deleted.',
-  securityGate:
-    'The public-only network boundary for Cloudflare Browser Run must be verified before capture is available.',
 };
 
 const translations: Partial<Record<Locale, Partial<typeof en>>> = {
@@ -151,8 +142,6 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     feature_disabled: '設定でスクリーンショット機能が無効です。',
     not_configured:
       '続行するには Cloudflare に任意の撮影リソースを追加してください。',
-    security_verification_required:
-      'ブラウザーのネットワーク安全性を確認できるまで撮影できません。',
     unsupported_target: 'この転送先 URL は撮影条件を満たしていません。',
     private_network: 'この転送先は安全に撮影できません。',
     own_host: 'Linkrovia の管理ホストと短縮リンクホストは撮影できません。',
@@ -168,8 +157,6 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     output_too_large: '画像サイズが上限を超えました。',
     timeout: '転送先の読み込みがタイムアウトしました。',
     missing_binding: '撮影用の任意リソースが不足しています。',
-    unsafe_provider:
-      '撮影プロバイダーのネットワーク安全性を検証できていません。',
     unavailable: '撮影状態を一時的に取得できません。',
     requestFailed: '撮影リクエストに失敗しました。',
     confirmDelete: '保存済みのスクリーンショットを削除しますか？',
@@ -178,7 +165,6 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     setupIntro: '保存済みリンクの転送先を撮影し、非公開で確認できます。',
     ready: '利用可能',
     notConfigured: '未設定',
-    securityRequired: '安全性の検証が必要',
     disabled: '無効',
     enabled: 'スクリーンショットを有効にする',
     auto: '新規リンクと転送先変更時に自動撮影',
@@ -209,8 +195,6 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
       'テストメッセージを送信しました。Worker が受信するとキューの確認状態が表示されます。',
     testIncomplete:
       'R2 または Queue が未設定です。両方を追加して再デプロイし、もう一度お試しください。',
-    testSecurity:
-      'Queue は設定されていますが、ブラウザーのネットワーク安全性は未検証です。撮影は行いません。',
     testSentResult: '設定テストのメッセージを送信しました。',
     testUnavailable:
       'テストメッセージを送信できませんでした。Queue binding を確認してください。',
@@ -227,8 +211,6 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     bytesUnit: 'バイト',
     consumerTest: 'Queue consumer 確認済み',
     quotaRetained: '画像を削除しても利用履歴は保持されます。',
-    securityGate:
-      '現在の Cloudflare Browser Run では、この機能に必要な公開ネットワーク限定の境界を確認できません。検証できるまで撮影は利用できません。',
   },
   'zh-CN': {
     remainingAttempts: '剩余拍摄次数',
@@ -263,11 +245,9 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: '失败',
     pending: '待处理任务',
     stored: '已存储图片',
-    securityRequired: '需要安全验证',
     notConfigured: '未配置',
     disabled: '已停用',
     staticNotice: '这是拍摄时的静态参考图片，不代表链接安全、最新或可访问。',
-    securityGate: '目前无法验证浏览器的网络安全边界，因此截图功能不可用。',
     dashboard: '打开 Cloudflare 控制面板',
     cloudflareGuide: '设置与恢复指南',
     unknown: '无记录',
@@ -305,11 +285,9 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: '失敗',
     pending: '待處理工作',
     stored: '已儲存圖片',
-    securityRequired: '需要安全驗證',
     notConfigured: '尚未設定',
     disabled: '已停用',
     staticNotice: '這是拍攝當下的靜態參考圖片，不代表連結安全、最新或可連線。',
-    securityGate: '目前無法驗證瀏覽器的網路安全邊界，因此截圖功能無法使用。',
     dashboard: '開啟 Cloudflare 控制面板',
     cloudflareGuide: '設定與復原指南',
     unknown: '無紀錄',
@@ -349,13 +327,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: 'Fallidas',
     pending: 'Tareas pendientes',
     stored: 'Imágenes guardadas',
-    securityRequired: 'Requiere verificación de seguridad',
     notConfigured: 'Sin configurar',
     disabled: 'Desactivado',
     staticNotice:
       'Es una imagen fija del momento de captura. No confirma que el enlace sea seguro, actual o accesible.',
-    securityGate:
-      'La captura no está disponible hasta verificar la seguridad de red del navegador.',
     dashboard: 'Abrir panel de Cloudflare',
     cloudflareGuide: 'Guía de configuración y recuperación',
     unknown: 'Sin registrar',
@@ -396,13 +371,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: 'Non riusciti',
     pending: 'Attività in attesa',
     stored: 'Immagini archiviate',
-    securityRequired: 'Verifica di sicurezza richiesta',
     notConfigured: 'Non configurato',
     disabled: 'Disattivato',
     staticNotice:
       'Immagine statica acquisita in un momento specifico. Non verifica la sicurezza, l’aggiornamento o la raggiungibilità del link.',
-    securityGate:
-      'La cattura non è disponibile finché non è verificabile la sicurezza di rete del browser.',
     dashboard: 'Apri dashboard Cloudflare',
     cloudflareGuide: 'Guida a configurazione e ripristino',
     unknown: 'Non registrato',
@@ -442,13 +414,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: 'Échecs',
     pending: 'Tâches en attente',
     stored: 'Images stockées',
-    securityRequired: 'Vérification de sécurité requise',
     notConfigured: 'Non configuré',
     disabled: 'Désactivé',
     staticNotice:
       'Image fixe au moment de la capture. Elle ne confirme pas la sécurité, l’actualité ou l’accessibilité du lien.',
-    securityGate:
-      'La capture reste indisponible tant que la sécurité réseau du navigateur ne peut pas être vérifiée.',
     dashboard: 'Ouvrir le tableau de bord Cloudflare',
     cloudflareGuide: 'Guide de configuration et de récupération',
     unknown: 'Non enregistré',
@@ -488,13 +457,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: 'Fehlgeschlagen',
     pending: 'Ausstehende Aufträge',
     stored: 'Gespeicherte Bilder',
-    securityRequired: 'Sicherheitsprüfung erforderlich',
     notConfigured: 'Nicht eingerichtet',
     disabled: 'Deaktiviert',
     staticNotice:
       'Statisches Bild zum Aufnahmezeitpunkt. Es bestätigt weder Sicherheit noch Aktualität oder Erreichbarkeit des Links.',
-    securityGate:
-      'Screenshots bleiben nicht verfügbar, bis die Netzwerksicherheit des Browsers überprüft werden kann.',
     dashboard: 'Cloudflare Dashboard öffnen',
     cloudflareGuide: 'Einrichtungs- und Wiederherstellungsanleitung',
     unknown: 'Nicht erfasst',
@@ -533,13 +499,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: '실패',
     pending: '대기 중인 작업',
     stored: '저장된 이미지',
-    securityRequired: '보안 확인 필요',
     notConfigured: '구성되지 않음',
     disabled: '사용 안 함',
     staticNotice:
       '촬영 시점의 정적 참고 이미지입니다. 링크의 안전성, 최신성, 도달 가능성을 보장하지 않습니다.',
-    securityGate:
-      '브라우저 네트워크 보안을 확인할 수 없어 스크린샷을 사용할 수 없습니다.',
     dashboard: 'Cloudflare 대시보드 열기',
     cloudflareGuide: '설정 및 복구 안내',
     unknown: '기록 없음',
@@ -578,13 +541,10 @@ const translations: Partial<Record<Locale, Partial<typeof en>>> = {
     failedCount: 'Falhas',
     pending: 'Tarefas pendentes',
     stored: 'Imagens armazenadas',
-    securityRequired: 'Verificação de segurança necessária',
     notConfigured: 'Não configurado',
     disabled: 'Desativado',
     staticNotice:
       'Imagem estática do momento da captura. Não confirma que o link é seguro, atual ou acessível.',
-    securityGate:
-      'A captura permanece indisponível até ser possível verificar a segurança de rede do navegador.',
     dashboard: 'Abrir painel Cloudflare',
     cloudflareGuide: 'Guia de configuração e recuperação',
     unknown: 'Não registrado',
@@ -619,14 +579,12 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: '等待清理的图片',
     testSentResult: '已发送设置测试消息。',
     testUnavailable: '无法发送测试消息。请检查 Queue binding。',
-    testSecurity: '队列已配置，但浏览器网络安全尚未验证。未拍摄任何页面。',
     purgeConfirm: '开始删除所有已保存的截图？此操作无法撤销。',
     purgeProgress: '正在删除。排队清理完成前，图片会保持隐藏。',
     purgeRequested: '已将截图删除任务加入队列。',
     increase: '我了解，提高上限可能增加使用费用。',
     quotaRetained: '删除图片后仍会保留使用记录。',
     consumerTest: '已验证队列消费者',
-    securityGate: '目前无法验证浏览器网络安全边界，因此截图功能不可用。',
     dashboard: '打开 Cloudflare 控制面板',
     cloudflareGuide: '设置和恢复指南',
   },
@@ -657,14 +615,12 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: '等待清理的圖片',
     testSentResult: '已傳送設定測試訊息。',
     testUnavailable: '無法傳送測試訊息。請檢查 Queue binding。',
-    testSecurity: '佇列已設定，但瀏覽器網路安全尚未驗證。未進行拍攝。',
     purgeConfirm: '開始刪除所有已儲存的截圖？此操作無法復原。',
     purgeProgress: '正在刪除。佇列清理完成前，圖片會保持隱藏。',
     purgeRequested: '已將截圖刪除工作加入佇列。',
     increase: '我了解，提高上限可能增加使用費用。',
     quotaRetained: '刪除圖片後仍會保留使用記錄。',
     consumerTest: '已驗證佇列消費者',
-    securityGate: '目前無法驗證瀏覽器網路安全邊界，因此截圖功能無法使用。',
     dashboard: '開啟 Cloudflare 控制面板',
     cloudflareGuide: '設定與復原指南',
   },
@@ -695,8 +651,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: 'Imágenes pendientes de limpieza',
     testSentResult: 'Se envió el mensaje de prueba.',
     testUnavailable: 'No se pudo enviar el mensaje. Comprueba la Queue.',
-    testSecurity:
-      'La cola está configurada, pero la seguridad de red del navegador sigue sin verificarse. No se capturó ninguna página.',
     purgeConfirm:
       '¿Eliminar todas las capturas guardadas? Esta acción no se puede deshacer.',
     purgeProgress:
@@ -705,8 +659,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     increase: 'Entiendo que un límite mayor puede aumentar los cargos.',
     quotaRetained: 'El historial de uso se conserva al eliminar las imágenes.',
     consumerTest: 'Consumidor de cola verificado',
-    securityGate:
-      'Las capturas no están disponibles hasta verificar la seguridad de red del navegador.',
     dashboard: 'Abrir panel de Cloudflare',
     cloudflareGuide: 'Guía de configuración y recuperación',
   },
@@ -737,8 +689,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: 'Immagini in attesa di pulizia',
     testSentResult: 'Messaggio di verifica inviato.',
     testUnavailable: 'Impossibile inviare il messaggio. Controlla la Queue.',
-    testSecurity:
-      'La coda è configurata, ma la sicurezza di rete del browser non è verificata. Nessuna pagina è stata acquisita.',
     purgeConfirm:
       'Eliminare tutti gli screenshot archiviati? L’operazione è irreversibile.',
     purgeProgress:
@@ -748,8 +698,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     quotaRetained:
       'La cronologia di utilizzo viene conservata dopo l’eliminazione delle immagini.',
     consumerTest: 'Consumer della coda verificato',
-    securityGate:
-      'Le acquisizioni non sono disponibili finché non è verificabile la sicurezza di rete del browser.',
     dashboard: 'Apri dashboard Cloudflare',
     cloudflareGuide: 'Guida alla configurazione e al ripristino',
   },
@@ -780,8 +728,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: 'Images en attente de suppression',
     testSentResult: 'Message de test envoyé.',
     testUnavailable: 'Impossible d’envoyer le message. Vérifiez la Queue.',
-    testSecurity:
-      'La file est configurée, mais la sécurité réseau du navigateur n’est pas vérifiée. Aucune page n’a été capturée.',
     purgeConfirm:
       'Supprimer toutes les captures stockées ? Cette action est irréversible.',
     purgeProgress:
@@ -791,8 +737,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     quotaRetained:
       'L’historique d’utilisation est conservé après suppression des images.',
     consumerTest: 'Consommateur de file vérifié',
-    securityGate:
-      'Les captures sont indisponibles tant que la sécurité réseau du navigateur ne peut pas être vérifiée.',
     dashboard: 'Ouvrir le tableau de bord Cloudflare',
     cloudflareGuide: 'Guide de configuration et de récupération',
   },
@@ -824,8 +768,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     testSentResult: 'Testnachricht wurde gesendet.',
     testUnavailable:
       'Testnachricht konnte nicht gesendet werden. Queue prüfen.',
-    testSecurity:
-      'Die Queue ist eingerichtet, aber die Netzwerksicherheit des Browsers ist ungeprüft. Es wurde keine Seite aufgenommen.',
     purgeConfirm:
       'Alle gespeicherten Screenshots löschen? Dies kann nicht rückgängig gemacht werden.',
     purgeProgress:
@@ -836,8 +778,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     quotaRetained:
       'Nutzungsdaten bleiben nach dem Löschen der Bilder erhalten.',
     consumerTest: 'Queue Consumer bestätigt',
-    securityGate:
-      'Screenshots sind nicht verfügbar, bis die Netzwerksicherheit des Browsers überprüft werden kann.',
     dashboard: 'Cloudflare Dashboard öffnen',
     cloudflareGuide: 'Einrichtungs und Wiederherstellungsanleitung',
   },
@@ -869,8 +809,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     testSentResult: '설정 테스트 메시지를 보냈습니다.',
     testUnavailable:
       '테스트 메시지를 보내지 못했습니다. Queue 설정을 확인하세요.',
-    testSecurity:
-      'Queue가 설정되어 있지만 브라우저 네트워크 보안은 아직 확인되지 않았습니다. 촬영은 수행하지 않았습니다.',
     purgeConfirm: '저장된 스크린샷을 모두 삭제할까요? 되돌릴 수 없습니다.',
     purgeProgress:
       '삭제가 진행 중입니다. 대기 중인 정리가 끝날 때까지 이미지는 숨겨집니다.',
@@ -878,8 +816,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     increase: '한도를 높이면 사용 요금이 늘 수 있음을 이해했습니다.',
     quotaRetained: '이미지를 삭제해도 사용 기록은 보관됩니다.',
     consumerTest: 'Queue 소비자 확인됨',
-    securityGate:
-      '브라우저 네트워크 보안을 확인할 수 없어 스크린샷을 사용할 수 없습니다.',
     dashboard: 'Cloudflare 대시보드 열기',
     cloudflareGuide: '설정 및 복구 안내',
   },
@@ -910,8 +846,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     cleanupPending: 'Imagens aguardando limpeza',
     testSentResult: 'Mensagem de teste enviada.',
     testUnavailable: 'Não foi possível enviar a mensagem. Verifique a Queue.',
-    testSecurity:
-      'A fila está configurada, mas a segurança de rede do navegador não foi verificada. Nenhuma página foi capturada.',
     purgeConfirm:
       'Excluir todas as capturas armazenadas? Esta ação não pode ser desfeita.',
     purgeProgress:
@@ -920,8 +854,6 @@ const translatedCore: Partial<Record<Locale, Partial<typeof en>>> = {
     increase: 'Entendo que um limite maior pode aumentar os custos.',
     quotaRetained: 'O histórico de uso é mantido após a exclusão das imagens.',
     consumerTest: 'Consumidor da fila verificado',
-    securityGate:
-      'As capturas permanecem indisponíveis até ser possível verificar a segurança de rede do navegador.',
     dashboard: 'Abrir painel do Cloudflare',
     cloudflareGuide: 'Guia de configuração e recuperação',
   },

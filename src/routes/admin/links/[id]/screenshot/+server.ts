@@ -60,8 +60,6 @@ export const POST: RequestHandler = async (event) => {
           : result.error === 'feature_disabled'
             ? 409
             : result.error === 'not_configured' ||
-                result.error === 'security_verification_required' ||
-                result.error === 'unsafe_provider' ||
                 result.error === 'missing_binding'
               ? 503
               : 422;

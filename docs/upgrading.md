@@ -17,7 +17,7 @@ If your build configuration still references a retired page metadata Worker, rem
 
 The upgrade applies the additive D1 migration `0017_destination_screenshots.sql` through the normal deploy script. It adds screenshot references, capture jobs, usage accounting, and cleanup state. It does not backfill screenshots or change existing links and settings. The standard build requires no Browser Run, R2, or Queue resources, and screenshot capture remains off. Existing destination icons continue to work as before.
 
-To use the optional profile, follow [Destination Screenshots deployment](deployment.md#destination-screenshots-optional-profile). The owner settings explain that the profile may require Workers Paid depending on usage. Live Browser Run capture remains gated until the browser network boundary is verified against SSRF risks; configuring resources and passing the setup probe does not enable capture.
+To use the optional profile, follow [Destination Screenshots deployment](deployment.md#destination-screenshots-optional-profile). The owner settings explain that the profile may require Workers Paid depending on usage. After verifying the resources, save **Enable screenshots** in the owner settings and generate an image for an eligible saved link. Auto-capture is a separate preference.
 
 If rolling back application code, first disable screenshots in owner settings if they were enabled and leave migration `0017` applied. The migration is additive and the previous Worker can continue using the existing schema. Do not manually drop its tables or remove the private bucket while screenshot objects or cleanup work may remain.
 

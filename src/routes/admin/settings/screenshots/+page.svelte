@@ -13,9 +13,7 @@
       ? m.ready
       : readiness.state === 'not_configured'
         ? m.notConfigured
-        : readiness.state === 'security_verification_required'
-          ? m.securityRequired
-          : m.disabled,
+        : m.disabled,
   );
   let format = $derived(
     new Intl.DateTimeFormat(data.locale, {
@@ -75,8 +73,6 @@
             </dd>
           </div>
         </dl>
-        <p class="text-sm text-muted">{m.securityGate}</p>
-        <p class="text-sm text-muted">{m.testSecurity}</p>
         {#if !readiness.storage || !readiness.queue}<p
             class="text-sm text-muted"
           >
@@ -106,9 +102,7 @@
           <p class="text-sm text-negative" role="alert">
             {form.screenshotError === 'cooldown'
               ? m.cooldown
-              : form.screenshotError === 'security_verification_required'
-                ? m.securityRequired
-                : m.testUnavailable}
+              : m.testUnavailable}
           </p>
         {:else if data.result === 'test_sent'}
           <p class="text-sm" role="status">{m.testSentResult}</p>

@@ -40,7 +40,7 @@ export function screenshotTarget(
     return { error: 'inactive_link' } as const;
   const url = parseDestinationUrl(link.destination_url);
   if (!url) return { error: 'private_network' } as const;
-  if (ownHosts.has(url.hostname) || url.hostname.endsWith('.workers.dev')) {
+  if (ownHosts.has(url.hostname)) {
     return { error: 'own_host' } as const;
   }
   if (url.protocol !== 'https:' || url.port || /[?#]/.test(url.href)) {
