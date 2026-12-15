@@ -53,13 +53,6 @@ Linkrovia and [Sink](https://github.com/miantiao-me/Sink) are self-hosted URL sh
 
 ![Links workspace with top navigation, search, and separate columns for short URLs, slugs, destinations, and status](docs/screenshots/links.webp)
 
-### Destination Screenshots
-
-Capture the default destination of an eligible saved link and review the image privately. These examples show the owner settings and a saved link preview. [Set up Destination Screenshots](docs/deployment.md#destination-screenshots-optional-profile)
-
-<a href="docs/screenshots/destination-screenshots-settings.webp"><img src="docs/screenshots/destination-screenshots-settings.webp" width="38%" alt="Owner settings for enabling destination screenshots and setting daily and monthly limits" /></a>
-<a href="docs/screenshots/destination-screenshots-preview.webp"><img src="docs/screenshots/destination-screenshots-preview.webp" width="58%" alt="The screenshot of a saved link's destination with its capture time and Retake button" /></a>
-
 <details>
 <summary>Open the full screenshot tour</summary>
 
@@ -79,6 +72,9 @@ The tour uses sample data and illustrative destination icons. Select a thumbnail
 
 <a href="docs/screenshots/dashboard.webp"><img src="docs/screenshots/dashboard.webp" width="48%" alt="Overview dashboard with click activity and popular links" /></a>
 <a href="docs/screenshots/integrations.webp"><img src="docs/screenshots/integrations.webp" width="48%" alt="MCP settings with setup examples for supported clients" /></a>
+
+<a href="docs/screenshots/destination-screenshots-settings.webp"><img src="docs/screenshots/destination-screenshots-settings.webp" width="48%" alt="Owner settings for enabling destination screenshots and setting daily and monthly limits" /></a>
+<a href="docs/screenshots/destination-screenshots-preview.webp"><img src="docs/screenshots/destination-screenshots-preview.webp" width="48%" alt="The screenshot of a saved link's destination with its capture time and Retake button" /></a>
 
 </details>
 
