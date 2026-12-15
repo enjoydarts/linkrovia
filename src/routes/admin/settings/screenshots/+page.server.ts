@@ -19,6 +19,7 @@ const page = '/admin/settings/screenshots';
 
 export const load = (async (event) => {
   if (screenshotSession(event)?.user.role !== 'owner') error(404, 'Not found');
+  event.depends('app:screenshot-overview');
   event.setHeaders({ 'cache-control': 'private, no-store' });
   const result = event.url.searchParams.get('result');
   return {
@@ -58,7 +59,7 @@ export const actions = {
     const result = await testScreenshotSetup(event.locals.env);
     if (result !== 'test_sent')
       return fail(result === 'cooldown' ? 429 : 503, {
-        screenshotError: result,
+        screenshotTestError: result,
       });
     redirect(303, `${page}?result=test_sent`);
   },
