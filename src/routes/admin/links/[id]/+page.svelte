@@ -1,6 +1,7 @@
 <script lang="ts">
   import { brand } from '$lib/brand';
   import LinkForm from '$lib/components/links/LinkForm.svelte';
+  import ScreenshotDetail from '$lib/components/links/ScreenshotDetail.svelte';
   import { linkExtra, linkMessages } from '$lib/i18n/links';
   import { protectionMessages } from '$lib/i18n/protection';
   import type { PageProps } from './$types';
@@ -45,6 +46,15 @@
       values={form && 'values' in form ? form.values : undefined}
     />
     {#if data.link && !data.demoGuest}
+      {#key data.link.id}
+        <ScreenshotDetail
+          id={data.link.id}
+          csrfToken={data.csrfToken}
+          locale={data.locale}
+          timeZone={data.timeZone}
+          initial={data.screenshot}
+        />
+      {/key}
       <details class="delete-link">
         <summary>{x.deleteHelp}</summary>
         <form method="POST" action="?/remove" class="space-y-4">

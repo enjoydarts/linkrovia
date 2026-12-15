@@ -1,3 +1,4 @@
+import { screenshotMutation } from '$lib/server/screenshots/link-mutations';
 import { fail, redirect } from '@sveltejs/kit';
 import {
   getAssistanceStatus,
@@ -49,7 +50,13 @@ export const actions = {
       false,
     );
     if ('code' in parsed) return fail(400, parsed);
-    const result = await createLink(db, actorId, parsed.input, demo);
+    const result = await createLink(
+      db,
+      actorId,
+      parsed.input,
+      demo,
+      screenshotMutation(event),
+    );
     if (!result.ok)
       return fail(result.code === 'demo_limit' ? 409 : 400, {
         code: result.code,

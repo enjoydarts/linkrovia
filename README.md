@@ -82,6 +82,8 @@ Screenshots show Linkrovia 1.3.1 with fictional data and illustrative destinatio
 - **Opt in to AI assistance.** Set a budget for Workers AI link suggestions, Insights explanations, and optional weekly reports. Link suggestions can use a public HTTPS page’s title and description when page information retrieval is enabled. [AI settings](docs/analytics.md#enable-ai-assistance)
 - **Operate and integrate.** Import links from CSV, export portable configuration backups, and use scoped API keys for REST or MCP. The dashboard supports 10 languages, light and dark themes, and user-selectable time zones. [Operations guide](docs/operations.md) · [MCP client setup](docs/mcp.md)
 
+The admin workspace includes Destination Screenshots settings for saved default destinations. The optional profile may require Workers Paid depending on usage. Live capture remains unavailable while Browser Run's network isolation is being verified. The standard installation uses the existing destination icons and requires no screenshot resources. [Destination Screenshots deployment](docs/deployment.md#destination-screenshots-optional-profile)
+
 ## Cloudflare plans and costs
 
 Workers Free includes **100,000 Worker requests per day per account**. Short-link redirects, dashboard and API requests, and other Workers on the same account can all use that allowance. D1 and Analytics Engine have separate limits.

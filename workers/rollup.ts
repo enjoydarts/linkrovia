@@ -6,13 +6,22 @@ import {
   type ClickAnalyticsEnv,
 } from '../src/lib/server/analytics/cloudflare';
 import { rollupConversions } from '../src/lib/server/conversions/rollup';
+import {
+  screenshotProvider,
+  type ScreenshotBindings,
+  type ScreenshotMessage,
+} from '../src/lib/server/screenshots/config';
+import { acceptScreenshotProbe } from '../src/lib/server/screenshots/diagnostics';
+import { consumeScreenshotJob } from '../src/lib/server/screenshots/jobs';
+import { maintainScreenshots } from '../src/lib/server/screenshots/maintenance';
 
 const daySeconds = 86_400;
 const schedule = '15,45 * * * *';
 
 type RollupEnv = Pick<Cloudflare.Env, 'DB'> &
   Partial<Pick<Cloudflare.Env, 'AI'>> &
-  ClickAnalyticsEnv;
+  ClickAnalyticsEnv &
+  ScreenshotBindings;
 type ClickRollupJob = 'daily' | 'reconcile';
 
 async function reconciliationDate(
@@ -66,28 +75,66 @@ async function rollupClicks(job: ClickRollupJob, env: RollupEnv, now: number) {
     throw new Error(`Click rollup: ${result.code}`);
 }
 
+async function runRollups(env: RollupEnv, scheduledTime: number) {
+  const scheduledAt = new Date(scheduledTime);
+  const minute = scheduledAt.getUTCMinutes();
+  const hour = scheduledAt.getUTCHours();
+  if (minute === 15 && hour === 4 && scheduledAt.getUTCDay() === 1) {
+    await runWeeklyAiReport(env, scheduledAt);
+    return;
+  }
+  const daily = minute === 15 && hour === 3;
+  if (!daily && minute !== 45) return;
+  const now = Math.floor(scheduledTime / 1000);
+
+  // Wait for both jobs even when one fails, then report the failed invocation.
+  const failed = (
+    await Promise.allSettled([
+      rollupClicks(daily ? 'daily' : 'reconcile', env, now),
+      rollupConversions(env.DB, scheduledAt),
+    ])
+  ).find((result) => result.status === 'rejected');
+  if (failed) throw failed.reason;
+}
+
 export default {
   async scheduled(controller, env) {
     const { cron, scheduledTime } = controller;
     if (cron !== schedule) return;
-    const scheduledAt = new Date(scheduledTime);
-    const minute = scheduledAt.getUTCMinutes();
-    const hour = scheduledAt.getUTCHours();
-    if (minute === 15 && hour === 4 && scheduledAt.getUTCDay() === 1) {
-      await runWeeklyAiReport(env, scheduledAt);
-      return;
-    }
-    const daily = minute === 15 && hour === 3;
-    if (!daily && minute !== 45) return;
-    const now = Math.floor(scheduledTime / 1000);
-
-    // Wait for both jobs even when one fails, then report the failed invocation.
-    const failed = (
-      await Promise.allSettled([
-        rollupClicks(daily ? 'daily' : 'reconcile', env, now),
-        rollupConversions(env.DB, scheduledAt),
-      ])
-    ).find((result) => result.status === 'rejected');
-    if (failed) throw failed.reason;
+    const results = await Promise.allSettled([
+      runRollups(env, scheduledTime),
+      maintainScreenshots(env, Math.floor(scheduledTime / 1000)),
+    ]);
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed)
+      throw failed === results[0]
+        ? failed.reason
+        : new Error('Screenshot maintenance failed');
   },
-} satisfies ExportedHandler<RollupEnv>;
+  async queue(batch, env) {
+    for (const message of batch.messages) {
+      const id = message.body?.jobId;
+      if (
+        typeof id !== 'string' ||
+        !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)
+      ) {
+        message.ack();
+        continue;
+      }
+      try {
+        if (
+          !(await acceptScreenshotProbe(
+            env.DB,
+            id,
+            Math.floor(Date.now() / 1000),
+          ))
+        ) {
+          await consumeScreenshotJob(env, id, screenshotProvider(env));
+        }
+        message.ack();
+      } catch {
+        message.retry({ delaySeconds: 60 });
+      }
+    }
+  },
+} satisfies ExportedHandler<RollupEnv, ScreenshotMessage>;

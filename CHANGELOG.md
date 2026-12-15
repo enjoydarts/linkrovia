@@ -2,6 +2,15 @@
 
 This changelog records Linkrovia releases. See the [deployment guide](docs/deployment.md) for verified deployment paths.
 
+## v1.5.0 - 2026-12-15
+
+- Expand scoped REST and MCP operations for redirect rules, link health, QR codes, UTM settings, and conversion tracking. See the [REST API guide](docs/api.md) and [MCP guide](docs/mcp.md).
+- Add owner controls and per-link status for Destination Screenshots, with an optional Browser Run, private R2, and Queue deployment profile. The standard profile adds no screenshot resources and keeps capture disabled.
+- Add the additive D1 migration `0017_destination_screenshots.sql` for screenshot references, jobs, usage, and cleanup state. Existing links and settings are preserved without backfilling captures.
+- Keep live Browser Run capture gated until outbound network isolation is verified against SSRF risks.
+
+The optional profile may require Workers Paid depending on usage. See the [deployment guide](docs/deployment.md#destination-screenshots-optional-profile), [cost guidance](docs/cloudflare-plans.md#optional-destination-screenshots-costs), and [upgrade guide](docs/upgrading.md).
+
 ## v1.4.0 - 2026-12-06
 
 - Search or enter your own country, region, language, and user agent in the rule simulator.

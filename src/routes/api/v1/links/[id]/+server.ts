@@ -1,3 +1,4 @@
+import { screenshotMutation } from '$lib/server/screenshots/link-mutations';
 import { parseLinkPayload } from '$lib/server/links/api-input';
 import {
   getLink,
@@ -41,6 +42,8 @@ export const PATCH: RequestHandler = (event) =>
         link.id,
         parsed.expected,
         parsed.input,
+        undefined,
+        screenshotMutation(event),
       );
       if (!result.ok) return linkConflict(result.code);
 

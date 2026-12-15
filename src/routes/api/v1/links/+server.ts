@@ -1,3 +1,4 @@
+import { screenshotMutation } from '$lib/server/screenshots/link-mutations';
 import { parseLinkPayload, parseLinkQuery } from '$lib/server/links/api-input';
 import {
   createLink,
@@ -40,7 +41,13 @@ export const POST: RequestHandler = (event) =>
     withJson(event, async (body) => {
       const parsed = parseLinkPayload(body);
       if ('fieldErrors' in parsed) return invalidFields(parsed.fieldErrors);
-      const result = await createLink(db, principal.userId, parsed.input);
+      const result = await createLink(
+        db,
+        principal.userId,
+        parsed.input,
+        undefined,
+        screenshotMutation(event),
+      );
       if (!result.ok) return linkConflict(result.code);
       const link = await getLink(db, result.id);
       if (!link)

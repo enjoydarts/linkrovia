@@ -43,3 +43,11 @@ Before deploying an update, review the [upgrade guide](upgrading.md) and retain 
 ## MCP access
 
 MCP uses stateless Streamable HTTP. Every request carries a bearer API key. Grant only the `mcp:connect` and tool scopes the client needs. Revoke the client's key under **API keys** to disconnect it, or disable MCP to disconnect all clients. See [Connect an MCP client](mcp.md) for supported tools and configuration.
+
+## Destination Screenshots
+
+In **Settings → Destination Screenshots**, the owner can review the Browser Run, private R2 and Queue bindings, test the storage and Queue connection, and set daily and monthly attempt limits. Auto-capture is a separate preference. Live capture remains disabled while browser egress verification is outstanding. Use the Cloudflare dashboard for Queue and dead-letter activity and account billing. [Optional deployment profile](deployment.md#destination-screenshots-optional-profile)
+
+When capture is available, it targets the saved default destination for an eligible link. The image records one point in time and gives no assurance about the link's safety, freshness or availability. Disabling capture stops dispatch and publication and hides current images. Setting either attempt limit to zero stops new attempts. In **Operations health**, look for the age of pending jobs, recent failures and the last cleanup time. The existing half-hour schedule handles bounded retry and cleanup. A delivery outage can delay work until a later scheduled run.
+
+To remove stored images, use the owner's separate **Delete all screenshots** action and confirm the count. Keep private R2 bound while cleanup runs. The action disables capture and fences outstanding jobs. Usage records stay available for accounting. For a code rollback, disable capture first and leave the additive D1 migration in place. Retain the bucket until you have reviewed the image and cleanup state. [Backup and recovery](backup.md#destination-screenshots)

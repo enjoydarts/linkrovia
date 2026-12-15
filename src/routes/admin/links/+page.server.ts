@@ -1,3 +1,5 @@
+import { screenshotSession } from '$lib/server/screenshots/admin';
+import { listScreenshotViews } from '$lib/server/screenshots/view';
 import { requireDemoView } from '$lib/server/demo/view';
 import {
   listDomains,
@@ -30,14 +32,26 @@ export const load = (async (event) => {
     }),
     listDomains(db),
   ]);
+  const show = event.url.searchParams.get('screenshots');
+  const screenshots = screenshotSession(event)
+    ? await listScreenshotViews(
+        event.locals.env,
+        result.links.map(({ id }) => id),
+        event.url.hostname,
+        show === '1' ? true : show === '0' ? false : null,
+      ).catch(() => null)
+    : null;
   event.setHeaders({ 'cache-control': 'private, no-store' });
   return {
     locale: event.locals.locale,
     domains,
+    screenshotsAvailable: screenshots?.available ?? false,
+    screenshotsShown: screenshots?.shown ?? false,
     filters,
     sort,
     links: result.links.map((link) => ({
       ...link,
+      screenshot: screenshots?.byLink[link.id] ?? null,
       shortUrl: shortUrl(link, event.url),
       destinationHref: parseDestinationUrl(link.destinationUrl)?.href ?? null,
     })),

@@ -1,4 +1,8 @@
 import { uuidV7 } from '../auth/crypto';
+import {
+  autoCaptureLink,
+  type ScreenshotMutation,
+} from '../screenshots/link-mutations';
 import { generateSlug } from '../security/slug';
 import type { TargetingCondition, TargetingRule } from '../targeting';
 import type { ProtectionMode } from './protection';
@@ -505,18 +509,22 @@ export function createLink(
   db: D1Database,
   actorId: string | null,
   input: LinkInput,
+  demo?: undefined,
+  screenshots?: ScreenshotMutation,
 ): Promise<MutationResult>;
 export function createLink(
   db: D1Database,
   actorId: string | null,
   input: LinkInput,
   demo: DemoLinkScope | undefined,
+  screenshots?: ScreenshotMutation,
 ): Promise<DemoCreateMutationResult>;
 export async function createLink(
   db: D1Database,
   actorId: string | null,
   input: LinkInput,
   demo?: DemoLinkScope,
+  screenshots?: ScreenshotMutation,
 ): Promise<DemoCreateMutationResult> {
   const domain = `SELECT 1 FROM domains WHERE id = ? AND ${demo ? demoDomain : availableDomain}`;
   const domainParams = demo
@@ -562,7 +570,11 @@ export async function createLink(
       ...tagStatements(db, audit, id, input.tags),
       ...ruleStatements(db, audit, id, input.rules),
     ]);
-    if (insert.meta.changes > 0) return { ok: true, id };
+    if (insert.meta.changes > 0) {
+      if (!demo && screenshots)
+        await autoCaptureLink(screenshots, id, input.destinationUrl, 'create');
+      return { ok: true, id };
+    }
   }
   if (
     !(await db
@@ -589,6 +601,7 @@ export async function updateLink(
   expected: number,
   input: LinkInput,
   demo?: DemoLinkScope,
+  screenshots?: ScreenshotMutation,
 ): Promise<UpdateMutationResult> {
   if (!input.slug) return { ok: false, code: 'slug_conflict' };
   const domain = `SELECT 1 FROM domains WHERE id = ? AND ${demo ? demoDomain : availableDomain}`;
@@ -604,6 +617,16 @@ export async function updateLink(
     return { ok: false, code: 'missing_domain' };
   }
 
+  const previousDestination =
+    !demo && screenshots
+      ? await db
+          .prepare(
+            'SELECT destination_url FROM links WHERE id = ? AND updated_at = ?',
+          )
+          .bind(id, expected)
+          .first<string>('destination_url')
+          .catch(() => null)
+      : null;
   const audit = uuidV7();
   const [update] = await db.batch([
     db
@@ -660,7 +683,21 @@ export async function updateLink(
     ...tagStatements(db, audit, id, input.tags),
     ...ruleStatements(db, audit, id, input.rules),
   ]);
-  if (update.meta.changes > 0) return { ok: true, id };
+  if (update.meta.changes > 0) {
+    if (
+      screenshots &&
+      previousDestination !== null &&
+      previousDestination !== input.destinationUrl
+    ) {
+      await autoCaptureLink(
+        screenshots,
+        id,
+        input.destinationUrl,
+        'destination_changed',
+      );
+    }
+    return { ok: true, id };
+  }
   if (
     !(await db
       .prepare(domain)

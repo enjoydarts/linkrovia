@@ -33,3 +33,7 @@ Validation returns a change summary and a manifest for that file, mode, owner se
 ## D1 database recovery
 
 For full database recovery, use Cloudflare D1 Time Travel to find a recovery point before the issue. It covers database rows including credentials. For a portable database copy, export SQL with `wrangler d1 export` and import it into an empty D1 database with `wrangler d1 execute --file`. Keep the SQL file private and verify the restored database before switching an installation to it. Cloudflare provides the commands, retention windows, and restore requirements. [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) · [D1 import and export](https://developers.cloudflare.com/d1/best-practices/import-export-data/)
+
+## Destination Screenshots
+
+Configuration exports and CSV exclude screenshots, R2 object keys, jobs, leases and usage records. Import and restore do not schedule captures. A restore that changes the saved destination or link eligibility invalidates the previous screenshot. D1 Time Travel restores database pointers but does not restore R2 objects. If a restored pointer refers to a missing object, the admin interface falls back to its regular destination icon. Keep any required R2 backups separate and private.

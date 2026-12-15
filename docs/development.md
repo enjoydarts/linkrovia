@@ -88,3 +88,17 @@ The `links:write` API endpoints `POST /api/v1/links/import/validate` and `POST /
 Local browser and workerd tests cover owner setup, passkey sign-in, D1 persistence, link management, analytics screens, CSV import, QR codes, and one-time link redemption. The Deploy to Cloudflare button has been verified through opening the setup screen on a public Worker. Custom-domain setup and owner passkey registration have also been verified on Cloudflare. See the [deployment guide](deployment.md) for verification details.
 
 Turnstile activation, protected sign-in, and disabling were exercised in a browser with a local Worker and the live Siteverify endpoint using Cloudflare's test keys. To reproduce that check, configure a matching test site key and `TURNSTILE_SECRET_KEY` on a local loopback installation, then use **Settings → Security**. [Cloudflare test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+
+## Test Destination Screenshots
+
+Use the regular local D1 migrations and test suite. Tests inject a fake provider for the capture lifecycle and exercise the durable job, reservation and cleanup logic without sending destination URLs to an external browser. The default local config has no screenshot bindings. The optional build is a separate Wrangler dry run:
+
+```sh
+LINKROVIA_SCREENSHOTS_BUCKET=staging-screenshots \
+LINKROVIA_SCREENSHOTS_QUEUE=staging-screenshot-jobs \
+LINKROVIA_SCREENSHOTS_DLQ=staging-screenshot-dlq \
+npm run build
+npm run deploy -- --dry-run
+```
+
+A normal build without these variables restores the default profile. A future live capture verification must use approved staging infrastructure with separate D1, R2 and Queues, benign test origins and direct evidence of connection-time network enforcement. [Implementation record](destination-screenshots-implementation.md)

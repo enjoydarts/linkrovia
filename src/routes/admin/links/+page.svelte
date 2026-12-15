@@ -15,6 +15,7 @@
   import { brand } from '$lib/brand';
   import { analyticsMessages } from '$lib/components/analytics/messages';
   import DestinationFavicon from '$lib/components/links/DestinationFavicon.svelte';
+  import { screenshotMessages } from '$lib/i18n/screenshots';
   import { backupMessages } from '../backup/messages';
   import { linkExtra, linkMessages } from '$lib/i18n/links';
   import { detailNavigation, listMessages } from './messages';
@@ -26,6 +27,8 @@
   let copy = $derived(listMessages[data.locale]);
   let analytics = $derived(analyticsMessages(data.locale));
   let updated = $derived(backupMessages(data.locale).updated);
+  let screenshotCopy = $derived(screenshotMessages(data.locale));
+  let failedScreenshots = $state(new Set<string>());
   type Filter = keyof typeof data.filters | 'sort';
   let applied = $derived(
     (
@@ -103,7 +106,21 @@
       params.set('sort', data.sort);
     }
     if (page > 1) params.set('page', String(page));
+    if (data.screenshotsAvailable)
+      params.set('screenshots', data.screenshotsShown ? '1' : '0');
     return `?${params}`;
+  }
+
+  function screenshotsHref() {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(data.filters)) {
+      if (value) params.set(key, value);
+    }
+    if (data.sort !== 'created_desc') params.set('sort', data.sort);
+    if (data.pagination.page > 1)
+      params.set('page', String(data.pagination.page));
+    params.set('screenshots', data.screenshotsShown ? '0' : '1');
+    return `/admin/links?${params}`;
   }
 
   let pageNumbers = $derived.by(() => {
@@ -232,6 +249,14 @@
     {/if}
   </form>
 
+  {#if data.screenshotsAvailable}
+    <a class="screenshot-toggle admin-button" href={screenshotsHref()}>
+      {data.screenshotsShown
+        ? screenshotCopy.hideThumbnails
+        : screenshotCopy.showThumbnails}
+    </a>
+  {/if}
+
   <p class="copy-feedback" class:has-feedback={copyResult} role="status">
     {#if copyResult}
       {copyResult.success ? copy.copied : copy.copyError}
@@ -272,10 +297,31 @@
           <tr class="link-row">
             <th scope="row" class="identity">
               <div class="record">
-                <DestinationFavicon
-                  destinationUrl={link.destinationHref ?? ''}
-                  enabled={data.destinationIconsEnabled}
-                />
+                {#if data.screenshotsShown && link.screenshot?.version && !failedScreenshots.has(link.id)}
+                  <a
+                    class="screenshot-thumb"
+                    href={linkPage}
+                    aria-label={`${screenshotCopy.title} · ${link.title || link.slug}`}
+                  >
+                    <img
+                      src={`/admin/links/${encodeURIComponent(link.id)}/screenshot/image?v=${encodeURIComponent(link.screenshot.version)}`}
+                      alt=""
+                      loading="lazy"
+                      width="80"
+                      height="45"
+                      onerror={() =>
+                        (failedScreenshots = new Set([
+                          ...failedScreenshots,
+                          link.id,
+                        ]))}
+                    />
+                  </a>
+                {:else}
+                  <DestinationFavicon
+                    destinationUrl={link.destinationHref ?? ''}
+                    enabled={data.destinationIconsEnabled}
+                  />
+                {/if}
                 <div class="link-addresses">
                   <a
                     class="short-url"
@@ -290,6 +336,9 @@
                     <ArrowUpRight size={12} aria-hidden="true" />
                     <span class="sr-only"> · {x.opensInNewTab}</span>
                   </a>
+                  {#if data.screenshotsShown && link.screenshot?.busy}
+                    <span class="screenshot-busy">{screenshotCopy.queued}</span>
+                  {/if}
                   {#if link.title}
                     <a class="record-title" href={linkPage} title={link.title}>
                       {link.title}
@@ -793,6 +842,31 @@
     gap: 0.2rem;
   }
   .page-number,
+  .screenshot-toggle {
+    width: fit-content;
+    margin-block: 0.75rem;
+  }
+  .screenshot-thumb {
+    display: block;
+    width: 5rem;
+    height: 2.8125rem;
+    flex: 0 0 5rem;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-muted);
+  }
+  .screenshot-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .screenshot-busy {
+    color: var(--ui-text-muted);
+    font-size: 0.75rem;
+  }
+
   .pagination-direction,
   .page-ellipsis {
     display: inline-flex;

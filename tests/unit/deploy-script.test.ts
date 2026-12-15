@@ -229,6 +229,32 @@ describe('deployment script', () => {
     expect(commands.map(({ args }) => args)).toEqual([originalCommands[0]]);
   });
 
+  it('retains the optional screenshot profile in the Analytics Engine fallback', () => {
+    const screenshots = {
+      browser: { binding: 'SCREENSHOT_BROWSER' },
+      r2_buckets: [{ binding: 'SCREENSHOTS', bucket_name: 'test-screenshots' }],
+      queues: {
+        producers: [
+          { binding: 'SCREENSHOT_QUEUE', queue: 'test-screenshot-jobs' },
+        ],
+        consumers: [
+          {
+            queue: 'test-screenshot-jobs',
+            dead_letter_queue: 'test-screenshot-dlq',
+          },
+        ],
+      },
+    };
+    write(generatedPath, JSON.stringify({ ...config, ...screenshots }));
+    const { status, commands } = deploy([
+      { status: 0 },
+      { status: 0 },
+      { status: 1, stderr: analyticsDisabled },
+    ]);
+    expect(status).toBe(0);
+    expect(commands.at(-1)?.config).toMatchObject(screenshots);
+  });
+
   it('retries the upload with only Linkrovia Analytics Engine bindings removed', () => {
     const { status, stdout, stderr, commands } = deploy([
       { status: 0 },

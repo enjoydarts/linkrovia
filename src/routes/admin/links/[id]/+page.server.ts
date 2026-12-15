@@ -1,4 +1,7 @@
+import { screenshotMutation } from '$lib/server/screenshots/link-mutations';
 import { error, fail, redirect } from '@sveltejs/kit';
+import { screenshotSession } from '$lib/server/screenshots/admin';
+import { readScreenshotView } from '$lib/server/screenshots/view';
 import {
   demoLinkScope,
   linkFormDomains,
@@ -27,6 +30,13 @@ export const load = (async (event) => {
   event.setHeaders({ 'cache-control': 'private, no-store' });
   return {
     locale: event.locals.locale,
+    screenshot: screenshotSession(event)
+      ? await readScreenshotView(
+          event.locals.env,
+          link.id,
+          event.url.hostname,
+        ).catch(() => null)
+      : null,
     canEditLink: !demo || (await isDemoEditableLink(db, link.id, demo)),
     domains: await linkFormDomains(event, db),
     link: { ...link, shortUrl: shortUrl(link, event.url) },
@@ -57,6 +67,7 @@ export const actions = {
       stamp,
       parsed.input,
       demo,
+      screenshotMutation(event),
     );
     if (!result.ok)
       return fail(result.code === 'stale_link' ? 409 : 400, {

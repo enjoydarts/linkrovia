@@ -11,6 +11,7 @@
   import '../admin-context.css';
   import { locales, localeNames } from '$lib/i18n/locale';
   import { preferenceMessages } from '$lib/i18n/preferences';
+  import { screenshotMessages } from '$lib/i18n/screenshots';
   import { themes } from '$lib/theme/theme';
   import type { PageProps } from './$types';
   import TimeZoneInput from '$lib/components/settings/TimeZoneInput.svelte';
@@ -57,6 +58,10 @@
           },
           ...(showOwnerSettings
             ? [
+                {
+                  href: '/admin/settings/screenshots',
+                  label: screenshotMessages(data.locale).setupTitle,
+                },
                 {
                   href: '/admin/settings/health',
                   label: healthMessages(data.locale).title,

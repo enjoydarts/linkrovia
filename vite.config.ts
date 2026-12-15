@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, defineConfig } from 'vite';
+import { screenshotProfile } from './scripts/screenshot-profile.mjs';
 
 const cloudflare = adapter({
   config: 'wrangler.jsonc',
@@ -82,6 +83,26 @@ export default defineConfig({
                 service: metadataService,
               });
           }
+          const screenshots = screenshotProfile(process.env);
+          if (screenshots) {
+            config.browser = { binding: 'SCREENSHOT_BROWSER' };
+            (config.r2_buckets ??= []).push({
+              binding: 'SCREENSHOTS',
+              bucket_name: screenshots.bucket,
+            });
+            config.queues ??= {};
+            (config.queues.producers ??= []).push({
+              binding: 'SCREENSHOT_QUEUE',
+              queue: screenshots.queue,
+            });
+            (config.queues.consumers ??= []).push({
+              queue: screenshots.queue,
+              max_batch_size: 1,
+              max_concurrency: 1,
+              max_retries: 3,
+              dead_letter_queue: screenshots.dlq,
+            });
+          }
           const web = JSON.stringify(`./${config.main}`);
 
           // The Deploy Button provisions DB before building. Scope click data to that installation.
@@ -119,6 +140,7 @@ export default defineConfig({
             build: {
               outDir: workerDir,
               emptyOutDir: false,
+              rolldownOptions: { external: /^node:/ },
               lib: {
                 entry: fileURLToPath(
                   new URL('./workers/rollup.ts', import.meta.url),
@@ -130,7 +152,7 @@ export default defineConfig({
           });
           await writeFile(
             join(workerDir, 'linkrovia.js'),
-            `import web from ${web};\nimport rollup from './rollup.js';\nexport * from ${web};\nexport default { ...web, scheduled: rollup.scheduled };\n`,
+            `import web from ${web};\nimport rollup from './rollup.js';\nexport * from ${web};\nexport default { ...web, scheduled: rollup.scheduled, queue: rollup.queue };\n`,
           );
           config.main = 'linkrovia.js';
           await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);

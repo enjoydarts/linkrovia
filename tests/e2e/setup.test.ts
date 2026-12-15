@@ -715,6 +715,30 @@ test('sets up an owner, manages a short link, scopes API access, and signs out',
     await expect(page).toHaveURL(/\/admin\/links\?q=fixture\+link$/);
     await expect(appliedFilters).toContainText('fixture link');
     await expect(appliedFilters).not.toContainText('Oldest first');
+    await page
+      .getByRole('link', { name: 'A fixture link', exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'Destination screenshot' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Only active links can be captured.'),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Generate screenshot' }),
+    ).toHaveCount(0);
+    await page.goto('/admin/settings/screenshots');
+    await expect(
+      page.getByRole('heading', { name: 'Destination screenshots', level: 1 }),
+    ).toBeVisible();
+    const enableScreenshots = page.getByRole('checkbox', {
+      name: 'Enable screenshots',
+    });
+    await expect(enableScreenshots).not.toBeChecked();
+    await expect(enableScreenshots).toHaveAccessibleDescription(
+      /Workers Paid may be needed/,
+    );
+    await expect(page.getByText(/R2 or Queue is not configured/)).toBeVisible();
   });
 
   await test.step('shares destination icon URLs only when the owner enables Favicon.im', async () => {
